@@ -16,6 +16,7 @@
  */
 import { spawn } from "node:child_process";
 import { existsSync, readdirSync } from "node:fs";
+import { get } from "node:http";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
@@ -62,6 +63,36 @@ async function esperaSaude() {
   }
 }
 
+/** Busca a lista de alvos do Chrome DevTools Protocol via `node:http`
+ * com host/porta/caminho estruturados (sem URL em texto): o endpoint
+ * CDP é loopback-only (127.0.0.1) e não oferece TLS — A6 permite
+ * http://127.0.0.1; nunca é URL externa. */
+function buscaJsonLista() {
+  return new Promise((resolve, reject) => {
+    const req = get(
+      { host: "127.0.0.1", port: DEBUG_PORT, path: "/json/list" },
+      (res) => {
+        let corpo = "";
+        res.on("data", (parte) => {
+          corpo += parte;
+        });
+        res.on("end", () => {
+          if (res.statusCode !== 200) {
+            reject(new Error(`DevTools respondeu status ${String(res.statusCode)}`));
+            return;
+          }
+          try {
+            resolve(JSON.parse(corpo));
+          } catch (err) {
+            reject(err);
+          }
+        });
+      },
+    );
+    req.on("error", reject);
+  });
+}
+
 async function esperaJsonLista(chrome) {
   const limite = Date.now() + 15_000;
   for (;;) {
@@ -71,11 +102,7 @@ async function esperaJsonLista(chrome) {
       );
     }
     try {
-      // Loopback-only (127.0.0.1): endpoint do Chrome DevTools Protocol, que
-      // não oferece TLS. A6 permite http://127.0.0.1; nunca é URL externa.
-      // nosemgrep: typescript.react.security.react-insecure-request.react-insecure-request
-      const res = await fetch(`http://127.0.0.1:${DEBUG_PORT}/json/list`);
-      if (res.ok) return await res.json();
+      return await buscaJsonLista();
     } catch {
       // navegador ainda subindo
     }

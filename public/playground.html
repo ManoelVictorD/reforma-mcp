@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reforma-mcp — Demonstração da reforma tributária</title>
+<meta name="description" content="Demonstração do servidor MCP reforma-mcp: linha do tempo, alíquotas, Simples Nacional, split payment e cClassTrib — sempre com fonte e data.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'self'; form-action 'self'">
+<link rel="stylesheet" href="/playground.css">
+<script src="/playground.js" defer></script>
+</head>
+<body>
+<header class="topo">
+  <div class="topo-interno">
+    <p class="marca">reforma-mcp <span class="versao" id="versao-servidor">v1.0.0</span></p>
+    <h1>A reforma tributária, com fonte e data — para agentes de IA</h1>
+    <p class="subtitulo">Servidor MCP com os dados versionados da reforma (EC 132/2023, LC 214/2025, LC 227/2026). Cada resposta traz a fonte, a data e o status — oficial, previsão ou estimativa. Nada aqui é consultoria tributária.</p>
+    <p class="aviso-contador" role="note"><strong>Confirme com o seu contador</strong> antes de qualquer decisão fiscal. Os simuladores desta página informam — não dão consultoria tributária.</p>
+    <p class="meta-dados" id="meta-dados">Carregando os dados…</p>
+  </div>
+</header>
+
+<main>
+  <section aria-labelledby="titulo-linha">
+    <h2 id="titulo-linha">Linha do tempo — 2026 a 2033</h2>
+    <p class="explicacao">Do ano de teste (2026) ao modelo novo em vigor integral (2033). Filtre por tema ou ano.</p>
+    <form id="form-linha" class="linha-form">
+      <label>Ano
+        <select id="linha-ano" name="ano">
+          <option value="">Todos</option>
+          <option value="2026">2026</option>
+          <option value="2027">2027</option>
+          <option value="2028">2028</option>
+          <option value="2029">2029</option>
+          <option value="2030">2030</option>
+          <option value="2031">2031</option>
+          <option value="2032">2032</option>
+          <option value="2033">2033</option>
+        </select>
+      </label>
+      <label>Tema
+        <select id="linha-tema" name="tema">
+          <option value="">Todos</option>
+          <option value="tributos">Tributos</option>
+          <option value="nota-fiscal">Nota fiscal</option>
+          <option value="simples">Simples Nacional</option>
+          <option value="split">Split payment</option>
+        </select>
+      </label>
+      <button type="submit">Filtrar</button>
+    </form>
+    <ol class="linha-tempo" id="linha-tempo"></ol>
+    <p class="fonte-rodape" id="linha-fonte"></p>
+  </section>
+
+  <section aria-labelledby="titulo-aliquota">
+    <h2 id="titulo-aliquota">Simulador de alíquota — CBS e IBS por ano</h2>
+    <p class="explicacao">Consulta a alíquota oficial (2027–2028) ou a transição (2029–2033, quando a alíquota de referência plena é estimativa e vem marcada como tal). Você pode editar as alíquotas para simular — mas a edição só vale nesta página, só depois de confirmar com contador regressivo, e nunca muda os dados do servidor.</p>
+    <form id="form-aliquota" class="grade-form">
+      <label>Ano
+        <select id="aliquota-ano" name="ano">
+          <option value="2027">2027</option>
+          <option value="2028">2028</option>
+          <option value="2029">2029</option>
+          <option value="2030">2030</option>
+          <option value="2031">2031</option>
+          <option value="2032">2032</option>
+          <option value="2033">2033</option>
+        </select>
+      </label>
+      <label>Tratamento
+        <select id="aliquota-tratamento" name="tratamento">
+          <option value="padrao">Padrão (tributação integral)</option>
+          <option value="reducao_60">Redução de 60%</option>
+          <option value="reducao_30">Redução de 30%</option>
+          <option value="aliquota_zero">Alíquota zero</option>
+        </select>
+      </label>
+      <label>CBS (%) — editável
+        <input id="aliquota-cbs" name="cbs" type="number" min="0" max="100" step="0.01" inputmode="decimal">
+      </label>
+      <label>IBS — estadual (%) — editável
+        <input id="aliquota-ibs-est" name="ibs_estadual" type="number" min="0" max="100" step="0.01" inputmode="decimal">
+      </label>
+      <label>IBS — municipal (%) — editável
+        <input id="aliquota-ibs-mun" name="ibs_municipal" type="number" min="0" max="100" step="0.01" inputmode="decimal">
+      </label>
+      <div class="botoes">
+        <button type="button" id="botao-consultar">Consultar alíquota oficial</button>
+        <button type="button" id="botao-aplicar" class="secundario">Aplicar alíquotas editadas na simulação</button>
+        <button type="button" id="botao-restaurar" class="fantasma">Restaurar dados oficiais</button>
+      </div>
+    </form>
+    <div class="confirmacao" id="confirmacao-edicao" hidden>
+      <p><strong>Confirmar a simulação com alíquotas editadas?</strong></p>
+      <p>As alíquotas editadas valem só para esta simulação, nesta página — os dados do servidor continuam oficiais. Simulação não é consultoria tributária: <strong>confirme com o seu contador</strong>.</p>
+      <p class="contador" id="contador-confirmacao">Aguarde 10 segundos para confirmar…</p>
+      <button type="button" id="botao-confirmar" disabled>Confirmar (aguarde o contador)</button>
+      <button type="button" id="botao-cancelar" class="fantasma">Cancelar</button>
+    </div>
+    <div class="resultado" id="resultado-aliquota" aria-live="polite"></div>
+    <p class="fonte-rodape" id="aliquota-fonte"></p>
+  </section>
+
+  <section aria-labelledby="titulo-cclasstrib">
+    <h2 id="titulo-cclasstrib">Consulta de cClassTrib</h2>
+    <p class="explicacao">Código de Classificação Tributária do IBS e da CBS (6 dígitos; os 3 primeiros repetem o CST). Seleção dos 26 códigos mais usados no varejo, da tabela oficial (Informe Técnico 2025.002 v1.71, 30/10/2026). Código fora da seleção não é inventado: a resposta aponta a tabela oficial completa.</p>
+    <form id="form-cclasstrib" class="linha-form">
+      <label>cClassTrib (6 dígitos)
+        <input id="cclasstrib-codigo" name="codigo" type="text" inputmode="numeric" maxlength="6" placeholder="000001" pattern="[0-9]{6}" required>
+      </label>
+      <button type="submit">Consultar</button>
+    </form>
+    <div class="resultado" id="resultado-cclasstrib" aria-live="polite"></div>
+  </section>
+
+  <section aria-labelledby="titulo-simples">
+    <h2 id="titulo-simples">Simples Nacional — DAS ou regime regular?</h2>
+    <p class="explicacao">A cada semestre a empresa escolhe: IBS e CBS dentro do DAS ou pelo regime regular (“Simples híbrido”). A ferramenta explica os dois lados, os fatores que pesam e as janelas — e nunca recomenda um deles.</p>
+    <form id="form-simples" class="linha-form">
+      <button type="submit">Explicar a escolha</button>
+    </form>
+    <div class="resultado" id="resultado-simples" aria-live="polite"></div>
+  </section>
+
+  <section aria-labelledby="titulo-split">
+    <h2 id="titulo-split">Calendário do split payment</h2>
+    <p class="explicacao">Testes, pilotos por meio de pagamento e as fases de disponibilização (02/08/2027 e 04/10/2027). A obrigatoriedade no B2B é expectativa da Receita, sem data oficial — e vem marcada como tal.</p>
+    <form id="form-split" class="linha-form">
+      <label>Meio de pagamento
+        <select id="split-meio" name="meio">
+          <option value="">Todos</option>
+          <option value="tef">TEF</option>
+          <option value="ted">TED</option>
+          <option value="pix_chave">Pix com chave</option>
+          <option value="pix_qr_estatico">Pix com QR Code estático</option>
+          <option value="pix_qr_dinamico">Pix com QR Code dinâmico</option>
+          <option value="pix_automatico">Pix Automático</option>
+          <option value="boleto">Boleto</option>
+        </select>
+      </label>
+      <button type="submit">Ver calendário</button>
+    </form>
+    <div class="resultado" id="resultado-split" aria-live="polite"></div>
+  </section>
+
+  <section aria-labelledby="titulo-conectar">
+    <h2 id="titulo-conectar">Conectar o seu agente a este servidor</h2>
+    <p class="explicacao">O caminho canônico é o protocolo MCP — stdio (local) ou Streamable HTTP (remoto, em <code>/mcp</code>). Esta página usa a ponte local <code>/api/call</code> só para demonstração; ela chama os mesmos handlers das tools.</p>
+    <h3>Local (stdio)</h3>
+    <pre><code>npx reforma-mcp</code></pre>
+    <h3>HTTP (Streamable HTTP)</h3>
+    <pre><code>npm run start:http
+# servidor em http://127.0.0.1:3000/mcp — só loopback por padrão</code></pre>
+    <h3>Claude Desktop (exemplo)</h3>
+    <pre><code>{
+  "mcpServers": {
+    "reforma-mcp": {
+      "command": "node",
+      "args": ["&lt;caminho&gt;/reforma-mcp/dist/stdio.js"]
+    }
+  }
+}</code></pre>
+    <p>Configurações prontas para cada cliente estão em <code>examples/</code> no repositório.</p>
+  </section>
+
+  <section aria-labelledby="titulo-fontes">
+    <h2 id="titulo-fontes">Fontes</h2>
+    <ul class="fontes">
+      <li>EC 132/2023 (Planalto) — cria o IVA dual e a transição.</li>
+      <li>LC 214/2025 (Planalto) — institui IBS, CBS e Imposto Seletivo.</li>
+      <li>LC 227/2026 (Planalto) — Comitê Gestor do IBS; ajustes no split payment.</li>
+      <li>TCU — Acórdão 2933/2026 (28/10/2026) — cálculo da alíquota de referência da CBS.</li>
+      <li>Agência Senado — fixação da alíquota de referência até 15/12/2026.</li>
+      <li>Portal Nacional da NF-e — Informe Técnico 2025.002 v1.71 e NT 2025.002 v1.53 (30/10/2026).</li>
+      <li>Res. CGSN 189/2026, 194/2026 e 196/2026 — NFS-e, Simples Nacional.</li>
+      <li>MP 1.399/2026 (04/11/2026) — Imposto Seletivo (a converter em lei).</li>
+      <li>Receita Federal — Portal Reforma Tributária do Consumo.</li>
+    </ul>
+    <p class="explicacao">Dados atualizados em 07/12/2026 (versão 1.0.0); próxima revisão em 16/12/2026 — quando o Senado fixar (ou não) a alíquota de referência da CBS. Alíquotas de 2029 em diante são estimativas (26,5% a 28% para o IVA dual pleno), nunca números oficiais.</p>
+  </section>
+</main>
+
+<footer>
+  <p><strong>reforma-mcp</strong> — dados de referência, não consultoria tributária. <strong>Confirme com o seu contador.</strong></p>
+  <p>Repositório: <a href="https://github.com/ManoelVictorD/reforma-mcp">github.com/ManoelVictorD/reforma-mcp</a> · Licença MIT</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,271 @@
+/* reforma-mcp — identidade visual própria.
+ * Paleta: verde oliva #3F6212 (primária), #D9F99D (secundária),
+ * fundo #F7FBEF, texto #1A2E05. Nunca a paleta da Armadaine.
+ * Sem dependência externa: nenhum recurso de fora, nenhum SRI a gerir.
+ */
+
+:root {
+  --oliva: #3f6212;
+  --oliva-escuro: #1a2e05;
+  --oliva-claro: #65a30d;
+  --lima: #d9f99d;
+  --lima-suave: #ecfccb;
+  --fundo: #f7fbef;
+  --superficie: #ffffff;
+  --texto: #1a2e05;
+  --texto-suave: #3f6212;
+  --borda: #a3b18a;
+  --alerta-fundo: #fef9c3;
+  --alerta-borda: #a16207;
+  --erro: #991b1b;
+  --erro-fundo: #fef2f2;
+  --raio: 12px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--fundo);
+  color: var(--texto);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.6;
+}
+
+.topo {
+  background: linear-gradient(135deg, var(--oliva) 0%, var(--oliva-escuro) 100%);
+  color: var(--fundo);
+  padding: 2.5rem 1.25rem 2rem;
+}
+
+.topo-interno { max-width: 880px; margin: 0 auto; }
+
+.marca {
+  margin: 0 0 0.5rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--lima);
+}
+
+.versao {
+  display: inline-block;
+  margin-left: 0.5rem;
+  padding: 0.1rem 0.55rem;
+  border: 1px solid var(--lima);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+h1 {
+  margin: 0 0 0.75rem;
+  font-size: 2rem;
+  line-height: 1.2;
+}
+
+.subtitulo { margin: 0 0 1rem; max-width: 62ch; }
+
+.aviso-contador {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  background: var(--alerta-fundo);
+  color: var(--texto);
+  border: 1px solid var(--alerta-borda);
+  border-radius: var(--raio);
+}
+
+.meta-dados { margin: 0; color: var(--lima); font-size: 0.9rem; }
+
+main { max-width: 880px; margin: 0 auto; padding: 1rem 1.25rem 2rem; }
+
+section {
+  background: var(--superficie);
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  padding: 1.25rem 1.5rem;
+  margin: 1.25rem 0;
+}
+
+h2 { margin: 0 0 0.5rem; color: var(--oliva); font-size: 1.35rem; }
+h3 { margin: 1.25rem 0 0.25rem; color: var(--oliva); font-size: 1.05rem; }
+
+.explicacao { margin: 0 0 1rem; }
+
+.fonte-rodape { font-size: 0.85rem; color: var(--texto-suave); margin: 0.75rem 0 0; }
+
+label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-bottom: 0.75rem;
+}
+
+input, select {
+  display: block;
+  width: 100%;
+  margin-top: 0.25rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: var(--fundo);
+  color: var(--texto);
+  font: inherit;
+}
+
+input:focus, select:focus, button:focus {
+  outline: 3px solid var(--lima);
+  outline-offset: 2px;
+}
+
+button {
+  font: inherit;
+  font-weight: 700;
+  color: var(--fundo);
+  background: var(--oliva);
+  border: 1px solid var(--oliva);
+  border-radius: 8px;
+  padding: 0.6rem 1.1rem;
+  cursor: pointer;
+}
+
+button:hover { background: var(--oliva-claro); border-color: var(--oliva-claro); }
+button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+button.secundario { background: var(--oliva-escuro); border-color: var(--oliva-escuro); }
+button.fantasma { background: transparent; color: var(--oliva); border-color: var(--oliva); }
+
+.linha-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1rem;
+  align-items: end;
+}
+
+.linha-form label { flex: 1 1 12rem; margin-bottom: 0; }
+
+.grade-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0 1rem;
+}
+
+.grade-form label { margin-bottom: 0.75rem; }
+
+.botoes {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.25rem;
+}
+
+.linha-tempo { list-style: none; margin: 0; padding: 0; }
+
+.linha-tempo li {
+  padding: 0.75rem 0 0.75rem 1rem;
+  border-left: 4px solid var(--lima);
+  margin-bottom: 0.75rem;
+}
+
+.linha-tempo li[data-status="previsao"] { border-left-color: var(--alerta-borda); }
+.linha-tempo li[data-status="expectativa"] { border-left-color: var(--erro); }
+
+.linha-tempo .data { font-weight: 700; color: var(--oliva); }
+.linha-tempo .titulo-evento { font-weight: 700; }
+.linha-tempo .status {
+  display: inline-block;
+  margin-left: 0.4rem;
+  padding: 0 0.45rem;
+  border-radius: 999px;
+  background: var(--lima-suave);
+  color: var(--oliva-escuro);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.linha-tempo p { margin: 0.25rem 0; }
+.linha-tempo .fonte { font-size: 0.85rem; color: var(--texto-suave); }
+
+.resultado { margin-top: 1rem; }
+
+.resultado .cartao {
+  border: 1px solid var(--borda);
+  border-radius: var(--raio);
+  padding: 0.9rem 1rem;
+  margin-bottom: 0.75rem;
+  background: var(--fundo);
+}
+
+.resultado .cartao h4 { margin: 0 0 0.25rem; color: var(--oliva); }
+.resultado .cartao p { margin: 0.25rem 0; }
+.resultado .cartao .destaque { font-size: 1.25rem; font-weight: 800; color: var(--oliva); }
+.resultado .cartao .rotulo { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; color: var(--texto-suave); }
+
+.resultado pre {
+  background: var(--oliva-escuro);
+  color: var(--lima);
+  padding: 1rem;
+  border-radius: var(--raio);
+  overflow-x: auto;
+  font-size: 0.85rem;
+}
+
+.resultado .erro-msg {
+  background: var(--erro-fundo);
+  color: var(--erro);
+  border: 1px solid var(--erro);
+  border-radius: var(--raio);
+  padding: 0.75rem 1rem;
+}
+
+.resultado .selo-editado {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  background: var(--alerta-fundo);
+  border: 1px solid var(--alerta-borda);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.confirmacao {
+  margin-top: 1rem;
+  padding: 1rem 1.25rem;
+  background: var(--alerta-fundo);
+  border: 1px solid var(--alerta-borda);
+  border-radius: var(--raio);
+}
+
+.confirmacao p { margin: 0.4rem 0; }
+
+.contador { font-weight: 800; font-size: 1.1rem; color: var(--oliva-escuro); }
+
+pre {
+  background: var(--oliva-escuro);
+  color: var(--lima);
+  padding: 1rem;
+  border-radius: var(--raio);
+  overflow-x: auto;
+  font-size: 0.85rem;
+}
+
+code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+
+.fontes { padding-left: 1.25rem; }
+.fontes li { margin-bottom: 0.35rem; }
+
+footer {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 0 1.25rem 2rem;
+  font-size: 0.9rem;
+  color: var(--texto-suave);
+}
+
+footer a { color: var(--oliva); }
+
+@media (max-width: 560px) {
+  h1 { font-size: 1.55rem; }
+  section { padding: 1rem; }
+}

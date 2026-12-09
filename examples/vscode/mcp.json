@@ -1,0 +1,1 @@
+{"servers":{"reforma-mcp":{"args":["<caminho-para>/reforma-mcp/dist/stdio.js"],"command":"node","type":"stdio"}}}

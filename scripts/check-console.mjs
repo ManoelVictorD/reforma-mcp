@@ -71,6 +71,9 @@ async function esperaJsonLista(chrome) {
       );
     }
     try {
+      // Loopback-only (127.0.0.1): endpoint do Chrome DevTools Protocol, que
+      // não oferece TLS. A6 permite http://127.0.0.1; nunca é URL externa.
+      // nosemgrep: typescript.react.security.react-insecure-request.react-insecure-request
       const res = await fetch(`http://127.0.0.1:${DEBUG_PORT}/json/list`);
       if (res.ok) return await res.json();
     } catch {

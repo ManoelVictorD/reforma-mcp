@@ -2,7 +2,9 @@
 #
 # Jobs bloqueantes (baseline, seção 1): build + testes, lint, typecheck,
 # Gitleaks (histórico completo), npm audit (HIGH/CRITICAL), CodeQL
-# (security-extended, com SARIF), dependency review em PRs, SBOM e
+# (security-extended) e Semgrep (ambos com SARIF no code scanning),
+# Trivy (arquivos + lockfiles), dependency review em PRs, SBOM,
+# console silencioso (A39), Zizmor (auditoria dos workflows) e
 # verificação do lockfile de workflows (A34).
 #
 # Todas as Actions de terceiros são fixadas por SHA completo (A17) e o
@@ -11,8 +13,8 @@
 #
 # Regras de segurança dos workflows (A34): nenhum workflow passa texto
 # não confiável (título/descrição de issue ou PR, comentário) para shell
-# ou agente com credencial; sem `pull_request_target`; checkout com
-# `persist-credentials: false` onde há escrita.
+# ou agente com credencial; sem disparo com token privilegiado em PR de
+# fork; checkout com `persist-credentials: false` onde há escrita.
 
 name: CI
 
@@ -37,10 +39,10 @@ jobs:
         uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3 # v6.0.0
         with:
           persist-credentials: false
-      - name: Setup Node.js 24
+      - name: Setup Node.js 24.22.3
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "24"
+          node-version: "24.22.3"
           cache: npm
       - name: Instalar dependências
         run: npm ci
@@ -82,15 +84,15 @@ jobs:
         uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3 # v6.0.0
         with:
           persist-credentials: false
-      - name: Setup Node.js 24
+      - name: Setup Node.js 24.22.3
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "24"
+          node-version: "24.22.3"
           cache: npm
       - name: Instalar dependências
         run: npm ci
       - name: Auditoria de dependências
-        # Sem `|| true`, sem `continue-on-error`: HIGH/CRITICAL falha o job (A2).
+        # Sem supressão de erro: HIGH/CRITICAL falha o job (A2).
         run: npm audit --audit-level=high
 
   codeql:
@@ -110,10 +112,10 @@ jobs:
         with:
           languages: javascript-typescript
           queries: security-extended
-      - name: Setup Node.js 24
+      - name: Setup Node.js 24.22.3
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "24"
+          node-version: "24.22.3"
           cache: npm
       - name: Instalar dependências
         run: npm ci
@@ -123,6 +125,26 @@ jobs:
         uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           category: "/language:javascript-typescript"
+
+  semgrep:
+    name: Semgrep (SAST)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3 # v6.0.0
+        with:
+          persist-credentials: false
+      - name: Instalar Semgrep
+        run: pipx install semgrep==1.188.0
+      - name: Semgrep — varredura SAST (ERROR bloqueia) + SARIF
+        run: semgrep scan --config auto --severity ERROR --error --sarif --output semgrep.sarif --exclude node_modules --exclude dist --exclude package-lock.json --exclude coverage
+      - name: Enviar SARIF ao code scanning
+        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          sarif_file: semgrep.sarif
 
   dependency-review:
     name: dependency review (PRs)
@@ -163,6 +185,25 @@ jobs:
           path: sbom.spdx.json
           retention-days: 30
 
+  trivy:
+    name: Trivy (arquivos + lockfiles)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3 # v6.0.0
+        with:
+          persist-credentials: false
+      - name: Trivy fs scan (CRITICAL/HIGH bloqueiam)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          severity: CRITICAL,HIGH
+          exit-code: "1"
+          format: table
+
   console:
     name: console silencioso (A39)
     # ubuntu-24.04: o Playwright 1.57.0 não instala o chromium-headless-shell
@@ -176,10 +217,10 @@ jobs:
         uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3 # v6.0.0
         with:
           persist-credentials: false
-      - name: Setup Node.js 24
+      - name: Setup Node.js 24.22.3
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: "24"
+          node-version: "24.22.3"
           cache: npm
       - name: Instalar dependências
         run: npm ci
@@ -189,6 +230,23 @@ jobs:
         run: npx -y playwright@1.57.0 install chromium-headless-shell --with-deps
       - name: Verificar console da demo
         run: npm run check:console
+
+  zizmor:
+    name: Zizmor (auditoria dos workflows)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@1af3b93b6815bc44a9784bd300feb67ff0d1eeb3 # v6.0.0
+        with:
+          persist-credentials: false
+      - name: Auditar workflows com zizmor
+        uses: zizmorcore/zizmor-action@bd12b495c90993a4301c73398142281a61499af3 # v0.9.0
+        with:
+          inputs: .github/workflows/
+          advanced-security: false
+          online-audits: false
 
   actions-lock:
     name: verificar actions.lock (A34)

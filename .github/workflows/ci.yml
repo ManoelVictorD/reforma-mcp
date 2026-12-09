@@ -165,7 +165,10 @@ jobs:
 
   console:
     name: console silencioso (A39)
-    runs-on: ubuntu-latest
+    # ubuntu-24.04: o Playwright 1.57.0 não instala o chromium-headless-shell
+    # no ubuntu-26.04 (runner `ubuntu-latest` atual). Verificado no run
+    # 48234977025 — o job falhava na instalação do navegador, não no teste.
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:

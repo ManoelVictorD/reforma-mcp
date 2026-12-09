@@ -8,19 +8,26 @@
  * lê TODAS as mensagens do console (erro, warning, info, log) no
  * carregamento e na interação básica (consultar alíquota, ver o
  * calendário do split payment). Qualquer mensagem é falha: o processo
- * sai com código 1 e lista as mensagens.
+ * sai com código 1; o detalhe das mensagens vai para um arquivo JSON em
+ * os.tmpdir() (o texto vem da página e nunca é registrado no log).
  *
  * Uso: `npm run check:console` (depois de `npm run build`).
  * Variáveis: PORT (padrão 3198), CHROME_BIN (caminho do headless shell).
  */
 import { spawn } from "node:child_process";
-import { existsSync, readdirSync } from "node:fs";
-import { homedir } from "node:os";
+import { existsSync, readdirSync, writeFileSync } from "node:fs";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 
 const PORT = Number(process.env.PORT ?? 3198);
 const BASE = `http://127.0.0.1:${PORT}`;
 const DEBUG_PORT = 9222;
+
+/** Remove caracteres de controle de um texto (defesa contra injeção de
+ * log ao gravar o detalhe em arquivo). */
+function sanitiza(texto) {
+  return texto.replace(/[\u0000-\u001F\u007F]/g, " ");
+}
 
 /** Localiza o headless shell (ou o chromium completo) no cache do
  * Playwright, qualquer revisão — o CI instala a revisão dele. */
@@ -184,10 +191,17 @@ async function main() {
   if (mensagens.length === 0) {
     console.error("[check-console] console totalmente silencioso (0 mensagens).");
   } else {
+    // Não registra o texto das mensagens no log: ele vem da página e pode
+    // conter quebra de linha (injeção de log — CodeQL js/log-injection).
+    // O detalhe vai para um arquivo JSON; no log ficam só contagem, tamanho
+    // e o caminho do arquivo — nenhum valor da página chega ao log.
+    const detalhe = join(tmpdir(), "reforma-mcp-console-messages.json");
+    writeFileSync(detalhe, JSON.stringify(mensagens.map(sanitiza), null, 2));
     console.error(`[check-console] FALHA: ${mensagens.length} mensagem(ns) no console:`);
-    // Higieniza o texto antes de registrar: o conteúdo vem da página e pode
-    // conter quebra de linha (injeção de log) — achado CodeQL js/log-injection.
-    for (const m of mensagens) console.error(`  - ${m.replace(/[\u0000-\u001F\u007F]/g, " ")}`);
+    mensagens.forEach((m, i) => {
+      console.error(`  - mensagem ${i + 1} (${m.length} caracteres)`);
+    });
+    console.error(`[check-console] detalhe em ${detalhe}`);
     process.exitCode = 1;
   }
 }

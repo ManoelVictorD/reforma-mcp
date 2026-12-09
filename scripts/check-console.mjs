@@ -61,9 +61,14 @@ async function esperaSaude() {
   }
 }
 
-async function esperaJsonLista() {
+async function esperaJsonLista(chrome) {
   const limite = Date.now() + 15_000;
   for (;;) {
+    if (chrome.exitCode !== null) {
+      throw new Error(
+        `o navegador saiu antes de responder (código ${String(chrome.exitCode)})`,
+      );
+    }
     try {
       const res = await fetch(`http://127.0.0.1:${DEBUG_PORT}/json/list`);
       if (res.ok) return await res.json();
@@ -100,13 +105,14 @@ async function main() {
         "--no-sandbox",
         "--disable-gpu",
         `--remote-debugging-port=${DEBUG_PORT}`,
-        "--user-data-dir=/home/hatch/workspace/.tmp-reforma/chrome-profile",
+        "--user-data-dir=" +
+          join(homedir(), ".cache", "reforma-mcp-console-check"),
         "about:blank",
       ],
       { stdio: "ignore" },
     );
 
-    const alvos = await esperaJsonLista();
+    const alvos = await esperaJsonLista(chrome);
     const pagina = alvos.find((t) => t.type === "page");
     if (pagina === undefined || pagina.webSocketDebuggerUrl === undefined) {
       throw new Error("nenhuma aba de página encontrada no DevTools");

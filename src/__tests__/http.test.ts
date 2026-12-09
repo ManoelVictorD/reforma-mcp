@@ -65,7 +65,10 @@ describe("transporte HTTP (servidor real)", () => {
     const html = await res.text();
     expect(html).toMatch(/Reforma Tributária/);
     expect(html).toMatch(/confirme com o seu contador/i);
-    expect(html).not.toMatch(/<script>/);
+    // Sem <script> embutido (inline): o único script é o externo /playground.js.
+    // A regex é case-insensitive para não deixar passar <SCRIPT> — achado
+    // CodeQL js/bad-tag-filter (a forma com src= é legítima e fica fora).
+    expect(html).not.toMatch(/<script\s*>/i);
   });
 
   it("/api/tools lista as 5 tools com JSON Schema de entrada", async () => {

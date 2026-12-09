@@ -185,7 +185,9 @@ async function main() {
     console.error("[check-console] console totalmente silencioso (0 mensagens).");
   } else {
     console.error(`[check-console] FALHA: ${mensagens.length} mensagem(ns) no console:`);
-    for (const m of mensagens) console.error(`  - ${m}`);
+    // Higieniza o texto antes de registrar: o conteúdo vem da página e pode
+    // conter quebra de linha (injeção de log) — achado CodeQL js/log-injection.
+    for (const m of mensagens) console.error(`  - ${m.replace(/[\u0000-\u001F\u007F]/g, " ")}`);
     process.exitCode = 1;
   }
 }

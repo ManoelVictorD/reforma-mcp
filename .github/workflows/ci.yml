@@ -227,7 +227,7 @@ jobs:
       - name: Build
         run: npm run build
       - name: Instalar chromium headless shell
-        run: npx -y playwright@1.57.0 install chromium-headless-shell --with-deps
+        run: npx -y playwright@1.65.2 install chromium-headless-shell --with-deps
       - name: Verificar console da demo
         run: npm run check:console
 

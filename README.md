@@ -54,7 +54,7 @@ A página demo usa a ponte local `/api/call`, que chama os **mesmos handlers** d
 
 ### Pré-requisitos
 
-Node.js ≥ 22.23.5 (testado com 24.23.0). Sem conta, sem chave, sem segredo — os dados são públicos e versionados no repositório.
+Node.js ≥ 24.24.0 (testado com 24.24.0). Sem conta, sem chave, sem segredo — os dados são públicos e versionados no repositório.
 
 ### Local (stdio) — o padrão
 
@@ -127,7 +127,7 @@ Detalhes completos: `THREAT-MODEL.md`. Para reportar uma vulnerabilidade: `SECUR
 
 ## Stack
 
-- Node.js ≥ 22.23.5 + TypeScript 5.9 (estrito)
+- Node.js ≥ 24.24.0 + TypeScript 5.9 (estrito)
 - SDK oficial do MCP v2 ([`modelcontextprotocol/typescript-sdk`](https://github.com/modelcontextprotocol/typescript-sdk)): `@modelcontextprotocol/server`, `@modelcontextprotocol/node`
 - Zod 4 (validação), Vitest 4 (testes), ESLint 9 (lint)
 

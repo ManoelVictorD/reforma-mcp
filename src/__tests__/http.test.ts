@@ -210,7 +210,9 @@ describe("transporte HTTP (servidor real)", () => {
         },
         (res) => {
           res.resume();
-          res.on("end", () => resolve(res.statusCode ?? 0));
+          res.on("end", () => {
+            resolve(res.statusCode ?? 0);
+          });
         },
       );
       req.on("error", reject);
@@ -234,7 +236,9 @@ describe("transporte HTTP (servidor real)", () => {
       const res = await fetch(`${BASE}/mcp`);
       ultimo = res.status;
       if (res.status === 405) vistos405++;
-      await res.text().catch(() => undefined);
+      await res.text().catch(() => {
+        /* corpo descartado */
+      });
     }
     expect(vistos405).toBeGreaterThan(0);
     expect(ultimo).toBe(429);

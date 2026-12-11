@@ -48,7 +48,12 @@ todos bloqueados, com teste automatizado):
 - Tool desconhecida (`calcula_imposto_da_empresa`) → rejeitada pelo SDK.
 - 121ª chamada à mesma tool em 1 minuto → `limite_excedido` (429 no HTTP).
 - Origem não-local no HTTP → 403; rota desconhecida → 404 genérico;
-  payload > 1 MB → 413.
+  payload > 1 MB na ponte `/api/call` → 413; no `/mcp` o teto é o do SDK
+  (4 MB → 413) — o `Content-Length` declarado acima de 1 MB é barrado
+  antes, sem ler o corpo. Rate limit por IP (120/min) vale também para
+  o `/mcp` (initialize/list/ping): a 121ª requisição em 1 minuto é 429
+  — sem ele, 150 initializes em 0,4 s passavam todos com 200 (teste
+  adversário A21, 11/12/2026; corrigido na mesma passada).
 - Erro de tool inspecionado: sem stack trace, sem caminho de arquivo,
   sem dado sensível.
 
@@ -106,3 +111,8 @@ todos bloqueados, com teste automatizado):
 2. **Prazo**: crítico em até 24 h (dado errado que induz decisão fiscal conta como crítico).
 3. **Comunicar**: CHANGELOG + README com o que mudou e por quê.
 4. **Registrar**: post-mortem curto no repositório (issue) com causa e prevenção.
+
+## Canary token — tripwire de detecção (A49, plantada 11/12/2026)
+
+- **URL:** https://canarytokens.com/feedback/sxkq1gunehg1jxtq23l49v2y9/submit.aspx (tipo URL, nunca credencial)
+- **Alerta:** victorduarterabelo@gmail.com — se a URL for acessada, um alerta vai para o e-mail de monitoramento.

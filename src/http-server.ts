@@ -50,8 +50,15 @@ import {
  *   `unsafe-inline`/`unsafe-eval`; o playground usa CSS/JS em arquivos
  *   separados, nunca inline). HSTS é N/A aqui: o servidor é HTTP em
  *   loopback, sem TLS — registrado no THREAT-MODEL.
- * - M2: rate limiting por IP e por tool (120/min) com 429 + Retry-After.
- * - A20: timeout de 30 s e limite de payload de 1 MB (413 acima disso).
+ * - M2: rate limiting por IP (120/min) e por tool (120/min) com 429 +
+ *   Retry-After. O limite por IP vale para TODAS as rotas que aceitam
+ *   POST: `/api/call` e `/mcp` (o limite por tool só alcança chamadas de
+ *   tool — initialize/list/ping do MCP passavam sem teto por IP até a
+ *   correção de 11/12/2026, ver THREAT-MODEL).
+ * - A20: timeout de 30 s e limite de payload de 1 MB (413 acima disso)
+ *   na ponte `/api/call`. No `/mcp` o corpo é lido pelo SDK do MCP, que
+ *   impõe o próprio teto de 4 MB (413 acima disso); o `Content-Length`
+ *   declarado acima de 1 MB é barrado aqui antes, sem ler o corpo.
  * - A8: erro sem vazar informação — respostas de erro são genéricas.
  *
  * A ponte `/api/call` existe só para o playground: ela chama os MESMOS
@@ -187,6 +194,13 @@ const ipCalls = new Map<string, number[]>();
 function checkIpRateLimit(ip: string, tool: string): boolean {
   const key = `${ip}:${tool}`;
   const now = Date.now();
+  // Poda: sem ela o mapa cresce sem teto (um IP novo por rajada vira uma
+  // entrada para sempre). Só varre quando passa de 1000 chaves.
+  if (ipCalls.size > 1000) {
+    for (const [k, v] of ipCalls) {
+      if (v.every((t) => now - t >= RATE_LIMIT_WINDOW_MS)) ipCalls.delete(k);
+    }
+  }
   const timestamps = ipCalls.get(key) ?? [];
   const recent = timestamps.filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
   if (recent.length >= RATE_LIMIT_MAX) {
@@ -202,19 +216,31 @@ function readBody(req: IncomingMessage): Promise<string> {
   return new Promise((resolve, reject) => {
     const chunks: Buffer[] = [];
     let size = 0;
+    let encerrado = false;
     req.on("data", (chunk: Buffer) => {
+      // Depois do teto, os chunks são DESCARTADOS, não acumulados: sem
+      // isso o array crescia sem limite até o 'end' e o teto de 1 MB não
+      // valia nada contra um upload gigante. Não se pode dar
+      // `req.destroy()` aqui: ele mata o socket inteiro e a resposta
+      // 413 nunca chega ao cliente (o teste de payload vira ECONNRESET).
+      if (encerrado) return;
       size += chunk.length;
       if (size > MAX_BODY_BYTES) {
+        encerrado = true;
+        chunks.length = 0;
         reject(new Error("payload_muito_grande"));
         return;
       }
       chunks.push(chunk);
     });
     req.on("end", () => {
-      resolve(Buffer.concat(chunks).toString("utf8"));
+      if (!encerrado) resolve(Buffer.concat(chunks).toString("utf8"));
     });
     req.on("error", () => {
-      reject(new Error("erro_leitura"));
+      if (!encerrado) {
+        encerrado = true;
+        reject(new Error("erro_leitura"));
+      }
     });
   });
 }
@@ -238,6 +264,20 @@ const server = createHttpServer((req, res) => {
       }
 
       if (url.pathname === "/mcp") {
+        // Rate limit por IP (M2): sem ele, initialize/list/ping do MCP
+        // não passavam por nenhum teto por IP — o limite por tool só
+        // alcança chamadas de tool. 150 initializes em 0,4 s passavam
+        // todos com 200 (teste adversário A21, 11/12/2026).
+        const ip = req.socket.remoteAddress ?? "desconhecido";
+        if (!checkIpRateLimit(ip, "/mcp")) {
+          setSecurityHeaders(res);
+          res.writeHead(429, {
+            "content-type": "application/json",
+            "Retry-After": "60",
+          });
+          res.end(JSON.stringify({ erro: "limite_excedido" }));
+          return;
+        }
         const contentLength = Number(req.headers["content-length"] ?? 0);
         if (contentLength > MAX_BODY_BYTES) {
           sendJson(res, 413, { erro: "payload_muito_grande" });

@@ -94,7 +94,7 @@ calendário (mês 13 e 29/02 em ano não bissexto são rejeitados).
 | CORS restrito + security headers (M5/A7) | `src/http-server.ts` (CSP sem `unsafe-inline`/`unsafe-eval`, `frame-ancestors 'none'` por header, HSTS N/A em loopback — ver THREAT-MODEL) |
 | Erro sem vazar informação (A8) | `src/tool-handler.ts`, `src/results.ts` — erro genérico + código; stack trace nunca sai |
 | Logs sem dados sensíveis (A11) | `src/log.ts` — só nome da tool e status; argumentos nunca vão para o log |
-| Timeout 30 s e payload ≤ 1 MB (A20) | `src/http-server.ts` |
+| Timeout 30 s e payload limitado (A20) | `src/http-server.ts` — 1 MB na ponte `/api/call`; 4 MB no `/mcp` (teto do SDK do MCP) |
 | Resiliência a dado inconsistente (A10/A22) | falha rápida na partida; erro tratado em toda tool; degradação na demo |
 | Nenhum segredo (A1/A5) | não há segredo: o projeto não tem credencial, chave nem token |
 | Console silencioso (A39/regra 24) | página demo verificada por leitura real do console (`npm run check:console`) |

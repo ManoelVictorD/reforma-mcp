@@ -121,6 +121,8 @@ O conjunto dourado (`src/__tests__/golden.test.ts`) é o método de avaliação:
 - **Logs sem argumentos**: só o nome da tool e o status.
 - **CORS restrito** (só localhost) + security headers em toda resposta HTTP (CSP sem `unsafe-inline`/`unsafe-eval`, `frame-ancestors 'none'` por header).
 - **Timeout 30 s, payload ≤ 1 MB.**
+- **Canary token (A49):** tripwire de detecção — https://canarytokens.com/feedback/sxkq1gunehg1jxtq23l49v2y9/submit.aspx — se alguém acessar essa URL, um alerta vai para o e-mail de monitoramento do mantenedor.
+
 - **Sem dado de usuário**: nada é persistido, nada é coletado — não há conta, banco nem autenticação (ver `THREAT-MODEL.md`).
 
 Detalhes completos: `THREAT-MODEL.md`. Para reportar uma vulnerabilidade: `SECURITY.md`.

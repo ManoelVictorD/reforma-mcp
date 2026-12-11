@@ -181,19 +181,62 @@ describe("transporte HTTP (servidor real)", () => {
     expect(res.status).toBe(413);
   });
 
-  it("rate limit por IP: a 121ª chamada à mesma tool é 429 (M2)", async () => {
-    let ultimo = 200;
+  it("corpo chunked acima de 4 MB no /mcp é barrado com 413 (A20)", async () => {
+    // O corpo do /mcp é lido pelo SDK, que impõe o próprio teto de 4 MB;
+    // o Content-Length declarado acima de 1 MB já é barrado antes.
+    // Aqui o corpo vai em chunked (sem Content-Length) e passa de 4 MB.
+    // Tem que rodar ANTES do teste de rate limit do /mcp abaixo: cada
+    // POST aqui consome o mesmo teto de 120/min por IP.
+    const { request } = await import("node:http");
+    const grande = JSON.stringify({
+      jsonrpc: "2.0",
+      id: 1,
+      method: "initialize",
+      params: {
+        protocolVersion: "2025-06-18",
+        capabilities: {},
+        clientInfo: { name: "x".repeat(5 * 1024 * 1024), version: "1.0.0" },
+      },
+    });
+    const status: number = await new Promise((resolve, reject) => {
+      const req = request(
+        `${BASE}/mcp`,
+        {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            accept: "application/json, text/event-stream",
+          },
+        },
+        (res) => {
+          res.resume();
+          res.on("end", () => resolve(res.statusCode ?? 0));
+        },
+      );
+      req.on("error", reject);
+      const passo = 65536;
+      for (let i = 0; i < grande.length; i += passo) {
+        req.write(grande.slice(i, i + passo));
+      }
+      req.end();
+    });
+    expect(status).toBe(413);
+  }, 60_000);
+
+  it("rate limit por IP no /mcp: a 121ª requisição é 429 (M2)", async () => {
+    // Antes da correção, initialize/list/ping do MCP não passavam por
+    // nenhum teto por IP: 150 initializes em 0,4 s voltavam todos 200
+    // (teste adversário A21, 11/12/2026). GET volta 405 do SDK nas
+    // primeiras; a 121ª tem que ser 429 do nosso limite.
+    let ultimo = 0;
+    let vistos405 = 0;
     for (let i = 0; i < 121; i++) {
-      const res = await fetch(`${BASE}/api/call`, {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          tool: "escolha_simples_explicada",
-          arguments: {},
-        }),
-      });
+      const res = await fetch(`${BASE}/mcp`);
       ultimo = res.status;
+      if (res.status === 405) vistos405++;
+      await res.text().catch(() => undefined);
     }
+    expect(vistos405).toBeGreaterThan(0);
     expect(ultimo).toBe(429);
   }, 60_000);
 });

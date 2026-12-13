@@ -157,6 +157,12 @@ Dados atualizados em **07/12/2026** (versão 1.0.0). **Nenhum número inventado*
 - O Imposto Seletivo (MP 1.399/2026) precisa ser convertido em lei pelo Congresso.
 - O simulador da página demo informa — não é consultoria tributária. **Confirme com o seu contador.**
 
+## Próximos passos / Roadmap
+
+- Tabela completa de cClassTrib (173 códigos) com atualização versionada.
+- Novas ferramentas MCP conforme atos da Receita/Comitê Gestor forem publicados.
+- Exemplos de integração com agentes e testes de contrato das ferramentas.
+
 ## Licença
 
 MIT — ver `LICENSE`.

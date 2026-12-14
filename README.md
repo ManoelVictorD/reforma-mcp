@@ -166,3 +166,6 @@ Dados atualizados em **07/12/2026** (versão 1.0.0). **Nenhum número inventado*
 ## Licença
 
 MIT — ver `LICENSE`.
+
+
+Matriz de camadas de testes (baseline A65): [docs/MATRIZ-TESTES.md](docs/MATRIZ-TESTES.md).

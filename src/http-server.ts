@@ -261,7 +261,7 @@ const server = createHttpServer((req, res) => {
         `http://${req.headers.host ?? "127.0.0.1"}`,
       );
 
-      const hostHdr = String(req.headers.host ?? "").toLowerCase();
+      const hostHdr = (req.headers.host ?? "").toLowerCase();
       const hostName = hostHdr.startsWith("[") ? hostHdr.slice(0, hostHdr.indexOf("]") + 1) : hostHdr.split(":")[0];
       if (hostName !== "127.0.0.1" && hostName !== "localhost" && hostName !== "[::1]" && hostName !== HOST.toLowerCase()) {
         sendJson(res, 403, { erro: "host_nao_permitido" });

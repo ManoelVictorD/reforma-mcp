@@ -69,6 +69,9 @@ import {
 
 const PORT = Number(process.env.PORT ?? 3000);
 const HOST = process.env.HOST ?? "127.0.0.1";
+if (!Number.isInteger(PORT) || PORT < 1 || PORT > 65535) throw new Error("PORT inválida");
+if (!/^[A-Za-z0-9.:_-]+$/.test(HOST)) throw new Error("HOST inválido");
+if (HOST !== "127.0.0.1" && HOST !== "localhost" && HOST !== "::1") console.error("[reforma-mcp] AVISO: ouvindo fora de loopback sem autenticação — exponha só atrás de proxy autenticado.");
 const MAX_BODY_BYTES = 1 * 1024 * 1024;
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX = 120;
@@ -246,7 +249,7 @@ function readBody(req: IncomingMessage): Promise<string> {
 }
 
 const callBodySchema = z.object({
-  tool: z.string().min(1),
+  tool: z.string().min(1).max(64),
   arguments: z.record(z.string(), z.unknown()).optional(),
 });
 
@@ -258,6 +261,12 @@ const server = createHttpServer((req, res) => {
         `http://${req.headers.host ?? "127.0.0.1"}`,
       );
 
+      const hostHdr = String(req.headers.host ?? "").toLowerCase();
+      const hostName = hostHdr.startsWith("[") ? hostHdr.slice(0, hostHdr.indexOf("]") + 1) : hostHdr.split(":")[0];
+      if (hostName !== "127.0.0.1" && hostName !== "localhost" && hostName !== "[::1]" && hostName !== HOST.toLowerCase()) {
+        sendJson(res, 403, { erro: "host_nao_permitido" });
+        return;
+      }
       if (!isAllowedOrigin(req)) {
         sendJson(res, 403, { erro: "origem_nao_permitida" });
         return;
@@ -323,6 +332,13 @@ const server = createHttpServer((req, res) => {
 
       if (url.pathname === "/api/call" && req.method === "POST") {
         const ip = req.socket.remoteAddress ?? "desconhecido";
+        // Rate limit ANTES de ler/interpretar o corpo (15/12).
+        if (!checkIpRateLimit(ip, "/api/call")) {
+          setSecurityHeaders(res);
+          res.writeHead(429, { "content-type": "application/json", "Retry-After": "60" });
+          res.end(JSON.stringify({ erro: "limite_excedido" }));
+          return;
+        }
         let bodyText: string;
         try {
           bodyText = await readBody(req);
@@ -345,15 +361,6 @@ const server = createHttpServer((req, res) => {
         const tool = TOOLS.find((t) => t.name === parsed.data.tool);
         if (tool === undefined) {
           sendJson(res, 400, { erro: "tool_desconhecida" });
-          return;
-        }
-        if (!checkIpRateLimit(ip, tool.name)) {
-          setSecurityHeaders(res);
-          res.writeHead(429, {
-            "content-type": "application/json",
-            "Retry-After": "60",
-          });
-          res.end(JSON.stringify({ erro: "limite_excedido" }));
           return;
         }
         const argsParsed = tool.inputSchema.safeParse(

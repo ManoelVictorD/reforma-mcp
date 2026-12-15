@@ -179,3 +179,5 @@ superfície inexistente — probabilidade baixa nunca exclui ameaça.
 | 38 | Backup/ransomware/restore | aplicável | controles da baseline + evidência em CI (ver acima) |
 | 39 | Log forjado/ausente | aplicável | controles da baseline + evidência em CI (ver acima) |
 | 40 | Licença/acessibilidade/performance | aplicável | controles da baseline + evidência em CI (ver acima) |
+
+Nota 15/12/2026 (prompt injection): tools somente leitura sobre dado público versionado, com fonte+data+aviso em cada resposta; nenhum tool escreve, chama rede ou executa comando — instrução embutida em dado não tem agência para exercer. Host validado contra DNS-rebinding no servidor HTTP local.

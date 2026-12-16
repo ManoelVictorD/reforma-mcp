@@ -65,3 +65,9 @@ GAPs abertos nesta data (revisado 15/12/2026): Acessibilidade, Carga, Estresse, 
   HEAD conferido contra o remoto após o push.
 - Restante honesto: GAPs anteriores fora do piso (ex.: property-based,
   pentest, dispositivo) seguem nomeados com dono/prazo nas linhas acima.
+- Correção CI 16/12 (não-visual): visual-regression reprovou no runner
+  (diff 10,066% > 2%, scrollbar/hinting do Chrome do runner). Script
+  endurecido (hide-scrollbars, font-render-hinting=none, disable-lcd-text,
+  escala 1, colorScheme light, document.fonts.ready), baseline regenerada
+  com revisão visual registrada (mesma UI), diff local 0,000%,
+  axe 1 grave = teto ratchet conhecido.

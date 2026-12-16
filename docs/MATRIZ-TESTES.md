@@ -71,3 +71,9 @@ GAPs abertos nesta data (revisado 15/12/2026): Acessibilidade, Carga, Estresse, 
   escala 1, colorScheme light, document.fonts.ready), baseline regenerada
   com revisão visual registrada (mesma UI), diff local 0,000%,
   axe 1 grave = teto ratchet conhecido.
+- Correção CI 16/12, 2ª passada (não-visual): após o endurecimento o
+  runner ainda reprovou (diff 8,657%) — a página usa fonte system-ui,
+  que resolve Noto Sans local e outra fonte no runner. Captura do teste
+  padroniza 'DejaVu Sans' (presente local e no runner, padrão onda 9),
+  sem tocar CSS/interface; baseline regenerada com revisão visual
+  registrada, diff local 0,000%.

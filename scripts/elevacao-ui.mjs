@@ -6,7 +6,10 @@
 // Uso: node scripts/elevacao-ui.mjs --dir dist --base /repo/
 //      node scripts/elevacao-ui.mjs --url http://127.0.0.1:3000/
 //      [--update-baseline]  (só com revisão visual registrada na matriz)
-// Determinismo runner×local (CI 16/12: diff 10,066% por scrollbar/hinting
+// Determinismo runner×local (CI 16/12: diff 10,066% e, após scrollbar/
+// hinting, 8,657% — fonte system-ui difere local (Noto) × runner; captura
+// padroniza DejaVu Sans, presente nos dois, sem tocar a interface; padrão onda 9.
+// (scrollbar/hinting
 // do Chrome do runner): hide-scrollbars, font-render-hinting=none,
 // disable-lcd-text, escala 1, colorScheme light, fonts.ready.
 // Budgets/baseline: scripts/elevacao-ui.json (medido na elevação + margem;
@@ -94,7 +97,7 @@ try {
   await page.waitForTimeout(cfg.settleMs ?? 800);
   const loadMs = Date.now() - t0;
   // Determinismo visual: sem animação/transição; canvas (WebGL) mascarado.
-  await page.addStyleTag({ content: "*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}canvas{visibility:hidden!important}html{scrollbar-width:none!important}::-webkit-scrollbar{display:none!important}" });
+  await page.addStyleTag({ content: "*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important;font-family:'DejaVu Sans',sans-serif!important}canvas{visibility:hidden!important}html{scrollbar-width:none!important}::-webkit-scrollbar{display:none!important}" });
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(200);
 

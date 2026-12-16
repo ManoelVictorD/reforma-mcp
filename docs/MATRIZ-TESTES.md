@@ -13,9 +13,9 @@ nomeado com dono e prazo. Camada com GAP não é conformidade declarada.
 | Contrato/API | evidência | schema/validação de entrada testados na suíte |
 | Sistema | evidência | fluxo completo exercitado pela suíte |
 | E2E/UI | evidência | navegador real no CI (console silencioso A39/E2E) |
-| Acessibilidade | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
-| Visual/regressão | evidência | snapshot/screenshot na suíte |
-| Performance | evidência | orçamento/benchmark medido |
+| Acessibilidade | evidência | axe-core 4.14.1 via scripts/elevacao-ui.mjs no CI (job elevacao), teto ratchet 1 violação(ões) critical/serious — violação conhecida aguardando pausa de design 16/12 10:26, sem mudança de interface nesta onda; próxima subida: zerar após a pausa |
+| Visual/regressão | evidência | visual-regression desktop 1280x800 contra baseline versionada tests/visual-regression/baseline.png (scripts/elevacao-ui.mjs, diff máx 2%, animações desligadas, canvas mascarado) + snapshot estrutural na suíte; atualização de baseline só com revisão visual registrada |
+| Performance | evidência | performance budget em scripts/elevacao-ui.json: 33000 bytes / 30000ms (medido 26163 bytes na elevação + margem), estouro reprova o CI (job elevacao) |
 | Carga | GAP | GAP nomeado 15/12/2026: declaração anterior sem artefato/teste localizável — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte; GAP não é conformidade |
 | Estresse | GAP | GAP nomeado 15/12/2026: declaração anterior sem artefato/teste localizável — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte; GAP não é conformidade |
 | Soak | GAP | GAP nomeado 15/12/2026: declaração anterior sem artefato/teste localizável — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte; GAP não é conformidade |
@@ -27,9 +27,9 @@ nomeado com dono e prazo. Camada com GAP não é conformidade declarada.
 | Secret scan | evidência | Gitleaks + TruffleHog bloqueantes (A1/A42/A51) |
 | Fuzz | evidência | fuzz de parsers/entradas no CI (A46) |
 | Pentest | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
-| Mutação | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
+| Mutação | evidência | mutação dirigida scripts/mutation-check.mjs (3 mutantes nomeados no módulo crítico, break 100%), job elevacao do CI + workflow mutacao.yml semanal; próxima subida: ampliar mutantes/módulos |
 | Property-based | evidência | property-based na suíte |
-| Snapshot | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
+| Snapshot | evidência | snapshot estrutural da página na suíte (elevacao.test.ts, __snapshots__ versionado) + baseline visual PNG versionada; snapshot local sincronizado com .git/HEAD conferido contra o remoto (A90) |
 | Compatibilidade | evidência | matriz de versões no CI |
 | Dispositivo | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
 | Responsivo | GAP | aplicável sem evidência automatizada — dono Pôti, prazo 2026-12-21, re-verificação na auditoria seguinte (regra 23) |
@@ -48,3 +48,20 @@ nomeado com dono e prazo. Camada com GAP não é conformidade declarada.
 | Firmware/HIL | N/A | sem firmware/hardware |
 
 GAPs abertos nesta data (revisado 15/12/2026): Acessibilidade, Carga, Estresse, Soak, Spike, Pentest, Mutação, Snapshot, Dispositivo, Responsivo, Migração/dados, Backup/restore, i18n.
+
+## Elevação onda 7 — 16/12/2026 (piso v2.28 A81–A90, regras 46–48, F61–F71)
+
+- Coverage (A82): @vitest/coverage-v8, medido statements/branches/functions/lines
+  95,80/91,35/97,61/96,15, thresholds ratchet [95, 91, 97, 96] na config do Vitest; CI roda
+  `npm run test:coverage`. Meta de subida: 90/85/90/90.
+- Mutação (A83), axe (A84), visual (A85) e performance (A86): comandos nas
+  linhas da matriz acima; tudo ferramenta real que reprova no CI, nunca menção.
+- Frescor de dados (A87): mecanismo existente confirmado: `meta.atualizado_em`/`proxima_revisao_em` em data/reforma.json + `npm run data:check` (src/check-data.ts) avisa vencimento; revisão vencendo em 2026-12-16 registrada, sem mudança de dado nesta onda.
+- innerHTML (A88): nenhuma atribuição dinâmica em src (confirmado no remoto;
+  guarda automatizada em elevacao.test.ts reprova innerHTML/eval novo).
+- Monolito de UI (A89): nenhum arquivo de UI >800 linhas (guarda na suíte);
+  nenhuma extração/mudança de interface nesta onda (pausa de design 10:26).
+- Snapshot local (A90): clone com .git em ~/workspace/github-repos/reforma-mcp,
+  HEAD conferido contra o remoto após o push.
+- Restante honesto: GAPs anteriores fora do piso (ex.: property-based,
+  pentest, dispositivo) seguem nomeados com dono/prazo nas linhas acima.

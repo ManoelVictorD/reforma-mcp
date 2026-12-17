@@ -107,6 +107,10 @@ async function carregaLinha() {
     meta.textContent = `Dados v${String(r.dados_versao)} · atualizados em ${String(r.atualizado_em)} · próxima revisão em ${String(r.proxima_revisao_em)} · ${String(r.aviso)}`;
   } catch (err) {
     mostraErro(lista, err instanceof Error ? err.message : "erro");
+    // Sem isto o cabeçalho ficava preso em "Carregando os dados…" para
+    // sempre quando a API falhava (auditoria 17/12).
+    document.getElementById("meta-dados").textContent =
+      "Não foi possível carregar os dados agora. Tente de novo em instantes. " + AVISO;
   }
 }
 

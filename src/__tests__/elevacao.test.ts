@@ -44,6 +44,11 @@ describe("elevação onda 7", () => {
     }
   });
 
+  it("regressão 17/12: erro da API limpa o 'Carregando os dados…' do cabeçalho", () => {
+    const js = readFileSync(join(RAIZ, "public/playground.js"), "utf8");
+    expect(js).toContain('getElementById("meta-dados").textContent =');
+    expect(js).toContain("Não foi possível carregar os dados agora");
+  });
   it("nenhum arquivo de UI acima de 800 linhas (A89)", () => {
     for (const dir of SCAN) {
       for (const rel of arquivos(dir)) {

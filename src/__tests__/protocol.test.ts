@@ -60,8 +60,8 @@ describe("protocolo MCP (cliente ↔ servidor, em memória)", () => {
       const result = await client.callTool({ name, arguments: args });
       expect(result.isError).toBeFalsy();
       const json = resultJson(result);
-      expect(json.dados_versao).toBe("1.0.0");
-      expect(json.atualizado_em).toBe("2026-12-07");
+      expect(json.dados_versao).toBe("1.1.0");
+      expect(json.atualizado_em).toBe("2026-12-17");
       expect(String(json.aviso)).toMatch(/contador/);
       expect(json.fonte).toBeTruthy();
     }
@@ -77,8 +77,8 @@ describe("protocolo MCP (cliente ↔ servidor, em memória)", () => {
       | Record<string, unknown>
       | undefined;
     expect(structured).toBeDefined();
-    expect(structured?.cbs_efetiva_pct).toBe(4.48);
-    expect(structured?.total_efetivo_pct).toBe(4.52);
+    expect(structured?.cbs_efetiva_pct).toBe(4.16);
+    expect(structured?.total_efetivo_pct).toBe(4.2);
   });
 
   it("código não catalogado vira erro estruturado, não exceção", async () => {

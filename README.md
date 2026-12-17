@@ -26,14 +26,14 @@ Exemplo de resposta (`consulta_aliquota`, 2027, redução de 60%):
 {
   "ano": 2027,
   "tratamento": "reducao_60",
-  "cbs_pct": 11.2,
-  "cbs_efetiva_pct": 4.48,
-  "total_efetivo_pct": 4.52,
+  "cbs_pct": 10.4,
+  "cbs_efetiva_pct": 4.16,
+  "total_efetivo_pct": 4.2,
   "status": "oficial",
-  "fonte": "LC 214/2025, arts. 344, 347 e 542; TCU — Acórdão 2933/2026; Agência Senado",
-  "dados_versao": "1.0.0",
-  "atualizado_em": "2026-12-07",
-  "proxima_revisao_em": "2026-12-16",
+  "fonte": "Resolução do Senado Federal nº 61/2026 (DOU de 11/12/2026), art. 1º; LC 214/2025, arts. 347 e 349",
+  "dados_versao": "1.1.0",
+  "atualizado_em": "2026-12-17",
+  "proxima_revisao_em": "2027-01-15",
   "aviso": "Dados de referência, não consultoria tributária. As alíquotas e datas podem mudar — confirme com o seu contador antes de qualquer decisão fiscal."
 }
 ```

@@ -49,8 +49,8 @@ const casos: Caso[] = [
     tool: "consulta_aliquota",
     resposta: consultaAliquota({ ano: 2027 }),
     verifica: (r) => {
-      expect(r.cbs_pct).toBe(11.2);
-      expect(r.total_efetivo_pct).toBe(11.3);
+      expect(r.cbs_pct).toBe(10.4);
+      expect(r.total_efetivo_pct).toBe(10.5);
     },
   },
   {
@@ -58,8 +58,8 @@ const casos: Caso[] = [
     tool: "consulta_aliquota",
     resposta: consultaAliquota({ ano: 2027, tratamento: "reducao_60" }),
     verifica: (r) => {
-      expect(r.cbs_efetiva_pct).toBe(4.48);
-      expect(r.total_efetivo_pct).toBe(4.52);
+      expect(r.cbs_efetiva_pct).toBe(4.16);
+      expect(r.total_efetivo_pct).toBe(4.2);
     },
   },
   {
@@ -196,12 +196,12 @@ const casos: Caso[] = [
   {
     pergunta: "O Senado já fixou a alíquota de referência da CBS?",
     tool: "linha_do_tempo_reforma",
-    resposta: linhaDoTempo({ de: "2026-12-15", ate: "2026-12-15" }),
+    resposta: linhaDoTempo({ de: "2026-12-11", ate: "2026-12-11" }),
     verifica: (r) => {
       const eventos = r.eventos as { descricao: string }[];
       expect(eventos.length).toBe(1);
-      expect(eventos[0]?.descricao).toMatch(/15\/12\/2026/);
-      expect(eventos[0]?.descricao).toMatch(/se não fixar, vale o cálculo do TCU/);
+      expect(eventos[0]?.descricao).toMatch(/61\/2026/);
+      expect(eventos[0]?.descricao).toMatch(/10,5%/);
     },
   },
   {
@@ -224,8 +224,8 @@ describe("conjunto dourado — 20 perguntas reais, resposta esperada", () => {
     it(`${String(i + 1).padStart(2, "0")}. [${caso.tool}] ${caso.pergunta}`, () => {
       caso.verifica(caso.resposta);
       // Toda resposta do conjunto dourado carrega fonte e data.
-      expect(caso.resposta.dados_versao).toBe("1.0.0");
-      expect(caso.resposta.atualizado_em).toBe("2026-12-07");
+      expect(caso.resposta.dados_versao).toBe("1.1.0");
+      expect(caso.resposta.atualizado_em).toBe("2026-12-17");
       expect(String(caso.resposta.aviso)).toMatch(/contador/);
     });
   }

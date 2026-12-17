@@ -49,6 +49,12 @@ describe("elevação onda 7", () => {
     expect(js).toContain('getElementById("meta-dados").textContent =');
     expect(js).toContain("Não foi possível carregar os dados agora");
   });
+  it("regressão AUD-09 17/12: <pre> rolável é focável (axe scrollable-region-focusable)", () => {
+    const js = readFileSync(join(RAIZ, "public/playground.js"), "utf8");
+    expect(js).toContain("pre.tabIndex = 0");
+    const html = readFileSync(join(RAIZ, HTML), "utf8");
+    expect(html).not.toContain("<pre><code>");
+  });
   it("nenhum arquivo de UI acima de 800 linhas (A89)", () => {
     for (const dir of SCAN) {
       for (const rel of arquivos(dir)) {

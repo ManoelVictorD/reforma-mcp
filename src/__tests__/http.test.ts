@@ -103,8 +103,8 @@ describe("transporte HTTP (servidor real)", () => {
       result: Record<string, unknown>;
     };
     expect(json.isError).toBe(false);
-    expect(json.result.cbs_pct).toBe(11.2);
-    expect(json.result.dados_versao).toBe("1.0.0");
+    expect(json.result.cbs_pct).toBe(10.4);
+    expect(json.result.dados_versao).toBe("1.1.0");
     expect(String(json.result.aviso)).toMatch(/contador/);
   });
 

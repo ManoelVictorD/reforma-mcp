@@ -52,26 +52,26 @@ describe("linha_do_tempo_reforma", () => {
   it("toda resposta carrega fonte e data", () => {
     const r = linhaDoTempo({});
     expect(typeof r.fonte).toBe("string");
-    expect(r.dados_versao).toBe("1.0.0");
-    expect(r.atualizado_em).toBe("2026-12-07");
+    expect(r.dados_versao).toBe("1.1.0");
+    expect(r.atualizado_em).toBe("2026-12-17");
     expect(String(r.aviso)).toMatch(/contador/);
   });
 });
 
 describe("consulta_aliquota", () => {
-  it("2027 padrão: CBS 11,2% + IBS 0,1% = 11,3%", () => {
+  it("2027 padrão: CBS 10,4% + IBS 0,1% = 10,5%", () => {
     const r = consultaAliquota({ ano: 2027 });
-    expect(r.cbs_pct).toBe(11.2);
+    expect(r.cbs_pct).toBe(10.4);
     expect(r.ibs_efetiva_pct).toBe(0.1);
-    expect(r.total_efetivo_pct).toBe(11.3);
+    expect(r.total_efetivo_pct).toBe(10.5);
     expect(r.status).toBe("oficial");
   });
 
   it("2027 com redução de 60%: efetiva é 40% da base", () => {
     const r = consultaAliquota({ ano: 2027, tratamento: "reducao_60" });
     expect(r.reducao_pct).toBe(60);
-    expect(r.cbs_efetiva_pct).toBe(4.48);
-    expect(r.total_efetivo_pct).toBe(4.52);
+    expect(r.cbs_efetiva_pct).toBe(4.16);
+    expect(r.total_efetivo_pct).toBe(4.2);
   });
 
   it("2027 com alíquota zero: efetiva é 0", () => {
@@ -82,7 +82,7 @@ describe("consulta_aliquota", () => {
 
   it("2027 com redução de 30%: efetiva é 70% da base", () => {
     const r = consultaAliquota({ ano: 2027, tratamento: "reducao_30" });
-    expect(r.cbs_efetiva_pct).toBe(7.84);
+    expect(r.cbs_efetiva_pct).toBe(7.28);
   });
 
   it("2031: transição 70/30, sem alíquota numérica fechada, marcada como estimativa", () => {
@@ -103,7 +103,7 @@ describe("consulta_aliquota", () => {
 
   it("toda resposta carrega fonte, data e o aviso do Senado para 2027", () => {
     const r = consultaAliquota({ ano: 2027 });
-    expect(String(r.fonte)).toMatch(/TCU/);
+    expect(String(r.fonte)).toMatch(/Resolução do Senado/);
     expect(String(r.observacao)).toMatch(/Senado/);
     expect(String(r.aviso)).toMatch(/contador/);
   });

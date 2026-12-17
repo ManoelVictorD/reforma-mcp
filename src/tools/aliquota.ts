@@ -8,8 +8,9 @@ import { runTool, ToolError } from "../tool-handler.js";
  * tratamento diferenciado aplicado (padrão, redução de 60%, redução de
  * 30% ou alíquota zero).
  *
- * Honestidade embutida no dado: para 2027–2028 as alíquotas são
- * oficiais (a de 2027 ainda depende do Senado até 15/12/2026); de
+ * Honestidade embutida no dado: a de 2027 é oficial (referência de
+ * 10,5% da Resolução do Senado nº 61/2026, DOU de 11/12/2026; cobra-se
+ * 10,4%); a de 2028 ainda não foi fixada (fixação anual) e vem nula; de
  * 2029 em diante, só a transição ICMS/ISS → IBS é oficial — a
  * alíquota de referência plena é ESTIMATIVA (26,5% a 28%) e vem
  * marcada como tal, nunca como número fechado.

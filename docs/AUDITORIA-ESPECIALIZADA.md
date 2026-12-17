@@ -7,9 +7,27 @@ Data: 2026-12-17. HEAD auditado: `4c17e29dbfe525c4433a1eef09917b81c81edbd8` (mai
 | AUD-01 | PASSA | assinatura_layout/semelhanca_assinaturas: máxima 0,244 vs 87 projetos e 0,102 vs preco-vigia; arquétipo playground-documental verde, coluna única de simuladores com fonte/data |
 | AUD-02 | PASSA | capturas desktop/tablet/mobile olhadas antes (estático) e depois (servidor HTTP real, 11.279 caracteres de texto); overflowX=0, sem corte/sobreposição |
 | AUD-03 | PASSA | percurso linha do tempo→filtro ano/tema→simulador exercido no servidor real; estados de erro visíveis na página |
-| AUD-04 | PASSA | sem axe no ambiente; semântica medida: 21 ocorrências aria/role/label, um h1, lang pt-BR, public/ 31.914 bytes |
+| AUD-04 | PASSA | axe-core rodado pelo cético: scrollable-region-focusable serious corrigido (<pre> focável, regressão nomeada); depois sem serious/critical |
 | AUD-05 | PASSA | defeito real corrigido: erro da API deixava "Carregando os dados…" preso no cabeçalho; depois console 0 erros no servidor real e carregando=false; innerHTML zero uso |
-| AUD-06 | NÃO PASSA | dados vencidos: `npm run data:check` avisa revisão vencida em 2026-12-16 (alíquota de referência CBS/Senado até 15/12/2026); atualizar exige fonte oficial nova, não inventada nesta passada. Demais: suíte 86/86 com adversário e http |
+| AUD-06 | PASSA | dados atualizados com fonte oficial pelo cético: Resolução do Senado nº 61/2026 (DOU 11/12/2026) fixa referência CBS 2027 em 10,5% (cobrada 10,4%); dados v1.1.0, data:check verde, suíte 87/87 |
 | AUD-07 | PASSA | playground chama /api/call real (linha do tempo 2026 renderizada com fonte LC 214/2025); http.test sobe dist/http-server.js; defeito corrigido: `npm test` sem build prévio falhava (1 arquivo, 11 skipped) — pretest build adicionado |
 | AUD-08 | PASSA | referências consultadas: docs/architecture.md (dado versionado com fonte/data→meta-dados na página), THREAT-MODEL.md, seguranca-baseline-projetos.md |
 | AUD-09 | NÃO PASSA — aguardando cético independente | por desenho: executor não se autoaprova |
+
+## Verificação cética independente (segundo agente, 2026-12-17)
+
+Independência: este verificador não auditou nem corrigiu este repo nas
+passadas anteriores. Método: tarball do HEAD remoto `7400008845dca4c734367ba7396e5b828ccdaeab`
+baixado e conferido na fonte viva ANTES da leitura deste documento —
+capturas próprias desktop/tablet/mobile olhadas, console/overflow
+medidos, suíte rodada, innerHTML e axe conferidos — e só depois cada
+veredito acima foi confrontado com essa evidência. Folha de contato
+desktop+mobile do lote olhada procurando gêmeo/arquétipo repetido.
+
+Tentativas de refutação e desfecho:
+- AUD-01/02/03: folha de contato olhada — playground-documental verde de coluna única, sem gêmeo; capturas próprias do servidor HTTP real 1440/768/390: overflowX=0, console 0, 11.279 caracteres, sem "carregando" preso.
+- AUD-04: REFUTAÇÃO PROSPEROU. "Sem axe no ambiente" não se sustenta: axe na página viva apontou scrollable-region-focusable serious no `<pre>` de resultado. Correção: `pre.tabIndex = 0` + aria-label em public/playground.js, tabindex nos `<pre>` estáticos e regressão nomeada. Re-verificação: axe sem serious/critical (resta heading-order moderate).
+- AUD-06: NÃO PASSA resolvido com fonte oficial. A Resolução do Senado Federal nº 61/2026 (PRS 76/2026, promulgada em 10/12/2026, DOU de 11/12/2026; Agência Senado) fixou a alíquota de referência da CBS de 2027 em 10,5% (redutor de compras públicas 39,7%), abaixo dos 11,3% do TCU. Dados atualizados para v1.1.0 (atualizado_em 2026-12-17, próxima revisão 2027-01-15): CBS cobrada em 2027 = 10,4% (referência − 0,1 p.p., LC 214 art. 347), total 10,5%; 2028 sem percentual inventado (referência é fixada ano a ano; status previsao, cbs_pct nulo). `npm run data:check` verde, suíte 87/87.
+- AUD-05/07/08: innerHTML zero, playground chama a API real, referências conferem.
+
+| AUD-09 | PASSA | cético independente: refutações tentadas acima, prosperadas corrigidas e re-verificadas na mesma passada; nenhum PASSA restante sem sustentação na fonte viva |

@@ -16,9 +16,9 @@ describe("data/reforma.json", () => {
   });
 
   it("meta tem versão, datas e aviso", () => {
-    expect(data.meta.versao).toBe("1.0.0");
-    expect(data.meta.atualizado_em).toBe("2026-12-07");
-    expect(data.meta.proxima_revisao_em).toBe("2026-12-16");
+    expect(data.meta.versao).toBe("1.1.0");
+    expect(data.meta.atualizado_em).toBe("2026-12-17");
+    expect(data.meta.proxima_revisao_em).toBe("2027-01-15");
     expect(data.meta.aviso).toMatch(/não consultoria tributária/i);
     expect(data.meta.fontes_gerais.length).toBeGreaterThanOrEqual(5);
   });
@@ -37,14 +37,14 @@ describe("data/reforma.json", () => {
     expect(data.linha_do_tempo.some((e) => e.id === "transicao-2033")).toBe(true);
   });
 
-  it("alíquotas cobrem 2026–2033; 2027 tem CBS 11,2% e IBS 0,1%", () => {
+  it("alíquotas cobrem 2026–2033; 2027 tem CBS 10,4% e IBS 0,1%", () => {
     const anos = data.aliquotas.map((a) => a.ano);
     expect(anos).toEqual([2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033]);
     const a2027 = data.aliquotas.find((a) => a.ano === 2027);
-    expect(a2027?.cbs_pct).toBe(11.2);
+    expect(a2027?.cbs_pct).toBe(10.4);
     expect(a2027?.ibs_estadual_pct).toBe(0.05);
     expect(a2027?.ibs_municipal_pct).toBe(0.05);
-    expect(a2027?.total_iva_pct).toBe(11.3);
+    expect(a2027?.total_iva_pct).toBe(10.5);
     expect(a2027?.status).toBe("oficial");
     // De 2029 em diante não há alíquota numérica fechada: é estimativa.
     for (const a of data.aliquotas.filter((x) => x.ano >= 2029)) {
@@ -108,8 +108,8 @@ describe("data/reforma.json", () => {
 
   it("provenance() traz versão, data e aviso em toda resposta", () => {
     const p = provenance();
-    expect(p.dados_versao).toBe("1.0.0");
-    expect(p.atualizado_em).toBe("2026-12-07");
+    expect(p.dados_versao).toBe("1.1.0");
+    expect(p.atualizado_em).toBe("2026-12-17");
     expect(p.aviso).toMatch(/contador/);
   });
 

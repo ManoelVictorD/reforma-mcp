@@ -71,7 +71,7 @@ const aliquotaSchema = z.object({
   total_iva_pct: z.number().min(0).max(100).nullable(),
   regime: z.string().min(1),
   observacao: z.string().min(1),
-  status: z.enum(["oficial", "estimativa"]),
+  status: z.enum(["oficial", "estimativa", "previsao"]), // AUD-09 17/12: 2028 sem referência fixada = previsao, sem número inventado
   fonte: z.string().min(1),
 });
 

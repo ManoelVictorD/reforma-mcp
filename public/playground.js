@@ -69,6 +69,10 @@ function rodapeFonte(container, resultado) {
 
 function mostraJson(container, resultado) {
   const pre = el("pre");
+  // AUD-09 17/12: região rolável precisa ser focável (axe serious
+  // scrollable-region-focusable) para rolagem por teclado.
+  pre.tabIndex = 0;
+  pre.setAttribute("aria-label", "Resultado em JSON");
   pre.textContent = JSON.stringify(resultado, null, 2);
   container.appendChild(pre);
 }

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,6 +9,18 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link rel="stylesheet" href="/playground.css">
 <script src="/playground.js" defer></script>
+<style data-elevacao-a11y>
+:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.skip-link{position:absolute;left:-9999px;top:0;padding:.6rem 1rem;background:#111827;color:#fff;z-index:9999}
+.skip-link:focus{left:0}
+:root{color-scheme:light dark}
+body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+</style>
+<meta property="og:title" content="reforma-mcp">
+<meta property="og:description" content="Servidor MCP da reforma tributária — dados versionados, com fonte e data em cada resposta, para agentes de IA brasileiros.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
 </head>
 <body>
 <header class="topo">

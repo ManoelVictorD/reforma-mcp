@@ -59,7 +59,9 @@
     "test:coverage": "vitest run --coverage",
     "test:mutation": "node scripts/mutation-check.mjs",
     "test:ui": "node scripts/elevacao-ui.mjs --url http://127.0.0.1:4173/",
-    "pretest": "npm run build"
+    "pretest": "npm run build",
+    "teclado-check": "node scripts/teclado-check.mjs",
+    "format-check": "node scripts/format-check.mjs"
   },
   "type": "module",
   "version": "1.0.0"

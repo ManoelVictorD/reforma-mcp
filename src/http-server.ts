@@ -253,7 +253,12 @@ const callBodySchema = z.object({
   arguments: z.record(z.string(), z.unknown()).optional(),
 });
 
+const metricasHttp = { requisicoes: 0, erros5xx: 0 }; // ESP-20
 const server = createHttpServer((req, res) => {
+  metricasHttp.requisicoes += 1;
+  const rid = req.headers["x-request-id"];
+  res.setHeader("x-request-id", typeof rid === "string" && /^[A-Za-z0-9-]{1,64}$/.test(rid) ? rid : Math.random().toString(36).slice(2, 10));
+  res.on("finish", () => { if (res.statusCode >= 500) metricasHttp.erros5xx += 1; });
   void (async () => {
     try {
       const url = new URL(
@@ -299,6 +304,10 @@ const server = createHttpServer((req, res) => {
         return;
       }
 
+      if (url.pathname === "/metrics" && req.method === "GET") {
+        sendJson(res, 200, { ...metricasHttp, uptime_s: Math.round(process.uptime()) });
+        return;
+      }
       if (url.pathname === "/health" && req.method === "GET") {
         sendJson(res, 200, {
           ok: true,

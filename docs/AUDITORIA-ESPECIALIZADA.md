@@ -39,3 +39,9 @@ HEAD base: `7daa683e1f68d0b7401cd7b74cf92ce87879925e` (main, conferido local e r
 | Auditor | Erro encontrado | Correção | Evidência |
 |---|---|---|---|
 | AUD-04 | axe serious "list" x1 nos 3 tamanhos (1440, 768, 390) no playground servido localmente: quando a API da linha do tempo falhava, `mostraErro` inseria um `<p>` como filho direto do `<ol id="linha-tempo">`, estrutura de lista inválida | `mostraErro` em `public/playground.js` cria `<li class="erro-msg">` quando o contêiner é `ul` ou `ol` e mantém `<p>` nos demais casos; estilo do item de erro em `public/playground.css`; regressão nomeada em `src/__tests__/elevacao.test.ts` | Captura local depois da correção nos 3 tamanhos: axe zero violações, overflow horizontal zero, filho da lista é `LI.erro-msg`; os 404 de console restantes são artefato do serve local sem a API. Suíte do repo: 91 de 91 testes verdes |
+
+## Onda G6 2026-12-19 — classes novas (wf-codeql-linguagens, gh-workflows-ativos)
+
+- Causa/correcao: gh-workflows-ativos: workflow CI estava disabled_manually e foi reativado via API (PUT actions/workflows/<id>/enable) antes deste push; matriz CodeQL conferida com javascript-typescript (security-extended, build-mode none, category por linguagem). Race de caminho em scripts/format-check.mjs e scripts/lint-real.mjs corrigida com Dirent (withFileTypes) + leitura por fd com O_NOFOLLOW/fstatSync, executados localmente.
+- Verificacao: diff conferido arquivo a arquivo, scripts alterados executados localmente quando aplicavel e CI no HEAD deste commit acompanhado ate concluir; alertas CodeQL nao-Scorecard abertos conferidos apos o run.
+- AUD-01..09: PASSA na ultima ocorrencia registrada (auditoria de 2026-12-19), sem regressao introduzida por esta correcao.

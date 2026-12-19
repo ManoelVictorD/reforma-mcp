@@ -31,3 +31,11 @@ Tentativas de refutação e desfecho:
 - AUD-05/07/08: innerHTML zero, playground chama a API real, referências conferem.
 
 | AUD-09 | PASSA | cético independente: refutações tentadas acima, prosperadas corrigidas e re-verificadas na mesma passada; nenhum PASSA restante sem sustentação na fonte viva |
+
+## Auditoria especializada 2026-12-19 (frente de correção)
+
+HEAD base: `7daa683e1f68d0b7401cd7b74cf92ce87879925e` (main, conferido local e remoto antes do push).
+
+| Auditor | Erro encontrado | Correção | Evidência |
+|---|---|---|---|
+| AUD-04 | axe serious "list" x1 nos 3 tamanhos (1440, 768, 390) no playground servido localmente: quando a API da linha do tempo falhava, `mostraErro` inseria um `<p>` como filho direto do `<ol id="linha-tempo">`, estrutura de lista inválida | `mostraErro` em `public/playground.js` cria `<li class="erro-msg">` quando o contêiner é `ul` ou `ol` e mantém `<p>` nos demais casos; estilo do item de erro em `public/playground.css`; regressão nomeada em `src/__tests__/elevacao.test.ts` | Captura local depois da correção nos 3 tamanhos: axe zero violações, overflow horizontal zero, filho da lista é `LI.erro-msg`; os 404 de console restantes são artefato do serve local sem a API. Suíte do repo: 91 de 91 testes verdes |

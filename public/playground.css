@@ -185,6 +185,14 @@ button.fantasma { background: transparent; color: var(--oliva); border-color: va
 }
 
 .linha-tempo p { margin: 0.25rem 0; }
+.linha-tempo li.erro-msg {
+  background: var(--erro-fundo);
+  color: var(--erro);
+  border: 1px solid var(--erro);
+  border-left: 4px solid var(--erro);
+  border-radius: var(--raio);
+  padding: 0.75rem 1rem;
+}
 .linha-tempo .fonte { font-size: 0.85rem; color: var(--texto-suave); }
 
 .resultado { margin-top: 1rem; }

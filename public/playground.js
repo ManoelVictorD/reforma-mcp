@@ -46,7 +46,10 @@ async function chamaTool(tool, args) {
 
 function mostraErro(container, mensagem) {
   container.replaceChildren();
-  container.appendChild(el("p", "erro-msg", `Não foi possível responder: ${mensagem}. Tente de novo em instantes. ${AVISO}`));
+  // AUD-04 19/12/2026: filho direto de ul/ol só pode ser li (axe "list",
+  // serious). O erro da linha do tempo caía como <p> dentro do <ol>.
+  const tag = container.tagName === "UL" || container.tagName === "OL" ? "li" : "p";
+  container.appendChild(el(tag, "erro-msg", `Não foi possível responder: ${mensagem}. Tente de novo em instantes. ${AVISO}`));
 }
 
 function cartao(titulo, linhas) {

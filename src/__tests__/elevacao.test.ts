@@ -55,6 +55,11 @@ describe("elevação onda 7", () => {
     const html = readFileSync(join(RAIZ, HTML), "utf8");
     expect(html).not.toContain("<pre><code>");
   });
+  it("regressão AUD-04 19/12/2026: erro em lista vira li, nunca p dentro de ol (axe list)", () => {
+    const js = readFileSync(join(RAIZ, "public/playground.js"), "utf8");
+    expect(js).toContain('container.tagName === "UL" || container.tagName === "OL" ? "li" : "p"');
+    expect(js).not.toContain('appendChild(el("p", "erro-msg"');
+  });
   it("nenhum arquivo de UI acima de 800 linhas (A89)", () => {
     for (const dir of SCAN) {
       for (const rel of arquivos(dir)) {

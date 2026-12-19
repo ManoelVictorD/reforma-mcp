@@ -93,6 +93,10 @@ const STATIC_FILES: Record<
 > = {
   "/": { file: "playground.html", contentType: "text/html; charset=utf-8" },
   "/playground.css": { file: "playground.css", contentType: "text/css" },
+  "/elevacao-a11y.css": {
+    file: "elevacao-a11y.css",
+    contentType: "text/css",
+  },
   "/playground.js": { file: "playground.js", contentType: "text/javascript" },
   "/favicon.svg": { file: "favicon.svg", contentType: "image/svg+xml" },
 };

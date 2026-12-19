@@ -4,6 +4,10 @@ Servidor MCP com os dados versionados da reforma tributária brasileira — para
 
 > **Dados de referência, não consultoria tributária. Confirme com o seu contador** — em tela, em cada resposta de tool e neste README. Os simuladores informam; não dão consultoria tributária.
 
+## Captura de tela
+
+![Captura de tela da interface do projeto](tests/visual-regression/baseline.png)
+
 ## A dor
 
 A reforma tributária muda a cada mês de 2026: LC 214/2025, LC 227/2026, NT 2025.002, resoluções do CGSN, MP 1.399/2026 — e a alíquota de referência da CBS ainda depende do Senado até 15/12/2026. Um agente de IA sem dado versionado responde com a alíquota de ontem como se fosse a de hoje. Este servidor resolve isso: **toda resposta carrega fonte, data, versão dos dados e status** (oficial, previsão, estimativa ou expectativa).

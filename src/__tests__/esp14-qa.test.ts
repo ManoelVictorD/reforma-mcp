@@ -3,7 +3,7 @@
 // teste real executando nesta suite do CI, so com a biblioteca padrao.
 // Camadas cobertas aqui: Carga, Estresse, Soak, Spike, Dispositivo, Responsivo, Migração/dados, Backup/restore, i18n.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-const itLongo = (nome, fn) => it(nome, fn, 60000);
+const itLongo = (nome: string, fn: () => Promise<void>) => { it(nome, fn, 60000); };
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { performance } from "node:perf_hooks";
@@ -58,12 +58,12 @@ describe("ESP-14 carga/estresse/soak/spike sobre o artefato servido", () => {
       res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
       res.end(corpo);
     });
-    await new Promise((r) => servidor.listen(0, "127.0.0.1", r));
+    await new Promise<void>((r) => servidor.listen(0, "127.0.0.1", r));
     base = `http://127.0.0.1:${String((servidor.address() as { port: number }).port)}`;
   });
-  afterAll(async () => { await new Promise((r) => servidor.close(r)); });
-  async function rajada(total, concorrencia) {
-    const tempos = []; let erros = 0; let proximo = 0;
+  afterAll(async () => { await new Promise<void>((r) => servidor.close(() => { r(); })); });
+  async function rajada(total: number, concorrencia: number) {
+    const tempos: number[] = []; let erros = 0; let proximo = 0;
     async function trabalhador() {
       while (proximo < total) {
         proximo += 1;
@@ -141,7 +141,9 @@ describe("ESP-14 migracao/dados", () => {
         }
       } else {
         const linhas = bruto.trim().split("\n");
-        const colunas = linhas[0].split(/[;,]/).length;
+        const primeiraLinha = linhas[0];
+        if (primeiraLinha === undefined) throw new Error("arquivo de dados vazio");
+        const colunas = primeiraLinha.split(/[;,]/).length;
         for (const linha of linhas.slice(1, 50)) {
           expect(linha.split(/[;,]/).length).toBe(colunas);
         }
@@ -153,7 +155,7 @@ describe("ESP-14 migracao/dados", () => {
     for (const chave of CFG.storageKeys) loja.set(chave, "{corrompido");
     for (const chave of CFG.storageKeys) {
       const valor = (() => {
-        try { return JSON.parse(loja.get(chave) ?? "null"); }
+        try { return JSON.parse(loja.get(chave) ?? "null") as unknown; }
         catch { return null; }
       })();
       expect(valor).toBeNull();
@@ -169,9 +171,9 @@ describe("ESP-14 backup/restore", () => {
   it("roundtrip: serializar, apagar, restaurar e conferir identico", () => {
     const estado = { versao: 1, itens: [{ id: 1, nome: "exemplo" }], atualizadoEm: "2026-12-21" };
     const backup = JSON.stringify(estado);
-    const restaurado = JSON.parse(backup);
+    const restaurado = JSON.parse(backup) as typeof estado;
     expect(restaurado).toEqual(estado);
-    expect(() => JSON.parse("{invalido")).toThrow();
+    expect(() => { JSON.parse("{invalido"); }).toThrow();
   });
   it("produto expoe exportar/importar ou persistencia restauravel", () => {
     expect(/exportar|importar|backup|restore|restaurar|localStorage|sessionStorage/i.test(codigo)).toBe(true);

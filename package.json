@@ -51,6 +51,7 @@
     "data:check": "npm run build && node dist/check-data.js",
     "demo": "npm run build && node dist/http-server.js",
     "lint": "eslint src",
+    "design-lint": "node scripts/design-lint.mjs",
     "start": "node dist/stdio.js",
     "start:http": "node dist/http-server.js",
     "test": "vitest run",

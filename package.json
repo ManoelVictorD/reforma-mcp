@@ -12,7 +12,7 @@
   "description": "Servidor MCP da reforma tributária — dados versionados, com fonte e data em cada resposta, para agentes de IA brasileiros.",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@modelcontextprotocol/client": "2.4.0",
+    "@modelcontextprotocol/client": "2.5.0",
     "@types/node": "26.6.11",
     "@vitest/coverage-v8": "4.1.12",
     "axe-core": "4.14.1",

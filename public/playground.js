@@ -1,5 +1,4 @@
 "use strict";
-
 /* reforma-mcp — playground (página demo).
  * Sem console.* em lugar nenhum: erro de rede ou de tool aparece na
  * página, nunca no console (regra 24 / A39).
@@ -14,16 +13,13 @@ try {
 } catch {
   /* Acesso ao top bloqueado por origem: nada a fazer aqui. */
 }
-
 const AVISO = "Dados de referência, não consultoria tributária. Confirme com o seu contador.";
-
 function el(tag, classe, texto) {
   const n = document.createElement(tag);
   if (classe !== undefined) n.className = classe;
   if (texto !== undefined) n.textContent = texto;
   return n;
 }
-
 async function chamaTool(tool, args) {
   const res = await fetch("/api/call", {
     method: "POST",
@@ -43,7 +39,6 @@ async function chamaTool(tool, args) {
   }
   return json.result;
 }
-
 function mostraErro(container, mensagem) {
   container.replaceChildren();
   // AUD-04 19/12/2026: filho direto de ul/ol só pode ser li (axe "list",
@@ -51,7 +46,6 @@ function mostraErro(container, mensagem) {
   const tag = container.tagName === "UL" || container.tagName === "OL" ? "li" : "p";
   container.appendChild(el(tag, "erro-msg", `Não foi possível responder: ${mensagem}. Tente de novo em instantes. ${AVISO}`));
 }
-
 function cartao(titulo, linhas) {
   const c = el("div", "cartao");
   c.appendChild(el("h4", undefined, titulo));
@@ -63,13 +57,11 @@ function cartao(titulo, linhas) {
   }
   return c;
 }
-
 function rodapeFonte(container, resultado) {
   const fonte = resultado.fonte ?? resultado.dados_versao ?? "";
   const texto = `Fonte: ${String(fonte)} · Dados v${String(resultado.dados_versao ?? "?")} · atualizados em ${String(resultado.atualizado_em ?? "?")} · próxima revisão em ${String(resultado.proxima_revisao_em ?? "?")}. ${AVISO}`;
   container.textContent = texto;
 }
-
 function mostraJson(container, resultado) {
   const pre = el("pre");
   // AUD-09 17/12: região rolável precisa ser focável (axe serious
@@ -79,9 +71,7 @@ function mostraJson(container, resultado) {
   pre.textContent = JSON.stringify(resultado, null, 2);
   container.appendChild(pre);
 }
-
 /* ---------- Linha do tempo ---------- */
-
 async function carregaLinha() {
   const lista = document.getElementById("linha-tempo");
   const rodape = document.getElementById("linha-fonte");
@@ -98,7 +88,7 @@ async function carregaLinha() {
       li.dataset.status = String(e.status);
       const linha1 = el("p");
       linha1.appendChild(el("span", "data", String(e.data)));
-      linha1.appendChild(document.createTextNode(" — "));
+      linha1.appendChild(document.createTextNode(", "));
       linha1.appendChild(el("span", "titulo-evento", String(e.titulo)));
       linha1.appendChild(el("span", "status", String(e.status)));
       li.appendChild(linha1);
@@ -120,25 +110,21 @@ async function carregaLinha() {
       "Não foi possível carregar os dados agora. Tente de novo em instantes. " + AVISO;
   }
 }
-
 /* ---------- Simulador de alíquota ---------- */
-
 let taxasEditadas = null; // { cbs, ibsEstadual, ibsMunicipal } | null
 let contagemId = null;
-
 function pct(valor) {
-  if (valor === null || valor === undefined) return "— (estimativa, sem número oficial)";
+  if (valor === null || valor === undefined) return "- (estimativa, sem número oficial)";
   return `${String(valor).replace(".", ",")}%`;
 }
-
 function renderAliquota(r, editada) {
   const alvo = document.getElementById("resultado-aliquota");
   alvo.replaceChildren();
   const c = el("div", "cartao");
-  const titulo = `Alíquota em ${String(r.ano)} — ${String(r.tratamento)} (redução de ${String(r.reducao_pct)}%)`;
+  const titulo = `Alíquota em ${String(r.ano)}, ${String(r.tratamento)} (redução de ${String(r.reducao_pct)}%)`;
   c.appendChild(el("h4", undefined, titulo));
   if (editada) {
-    c.appendChild(el("span", "selo-editado", "ALÍQUOTAS EDITADAS — SIMULAÇÃO, NÃO SÃO OS DADOS OFICIAIS"));
+    c.appendChild(el("span", "selo-editado", "ALÍQUOTAS EDITADAS, SIMULAÇÃO, NÃO SÃO OS DADOS OFICIAIS"));
   }
   const linhas = [
     ["CBS", pct(r.cbs_pct)],
@@ -163,7 +149,6 @@ function renderAliquota(r, editada) {
   mostraJson(alvo, r);
   rodapeFonte(document.getElementById("aliquota-fonte"), r);
 }
-
 function calculaEditada(oficial, tratamento) {
   const fator = 1 - Number(tratamento.reducao_pct) / 100;
   const arredonda = (v) => (v === null ? null : Math.round(v * 100) / 100);
@@ -181,7 +166,6 @@ function calculaEditada(oficial, tratamento) {
     total_efetivo_pct: cbsEfetiva === null || ibsEfetiva === null ? null : arredonda(cbsEfetiva + ibsEfetiva),
   };
 }
-
 async function consultaAliquota() {
   const ano = Number(document.getElementById("aliquota-ano").value);
   const tratamento = document.getElementById("aliquota-tratamento").value;
@@ -200,7 +184,6 @@ async function consultaAliquota() {
     mostraErro(alvo, err instanceof Error ? err.message : "erro");
   }
 }
-
 function iniciaConfirmacao() {
   const cbs = Number(document.getElementById("aliquota-cbs").value);
   const ibsEst = Number(document.getElementById("aliquota-ibs-est").value);
@@ -228,7 +211,7 @@ function iniciaConfirmacao() {
     if (segundos <= 0) {
       window.clearInterval(contagemId);
       contagemId = null;
-      contador.textContent = "Pode confirmar — leu o aviso acima?";
+      contador.textContent = "Pode confirmar, leu o aviso acima?";
       confirmar.disabled = false;
       confirmar.textContent = "Confirmar alíquotas editadas";
       return;
@@ -236,7 +219,6 @@ function iniciaConfirmacao() {
     contador.textContent = `Aguarde ${segundos} segundos para confirmar…`;
   }, 1000);
 }
-
 function cancelaConfirmacao() {
   if (contagemId !== null) {
     window.clearInterval(contagemId);
@@ -245,20 +227,16 @@ function cancelaConfirmacao() {
   taxasEditadas = null;
   document.getElementById("confirmacao-edicao").hidden = true;
 }
-
 async function confirmaEdicao() {
   document.getElementById("confirmacao-edicao").hidden = true;
   await consultaAliquota();
 }
-
 async function restauraOficiais() {
   taxasEditadas = null;
   cancelaConfirmacao();
   await consultaAliquota();
 }
-
 /* ---------- cClassTrib ---------- */
-
 async function consultaCclassTrib(evento) {
   evento.preventDefault();
   const codigo = document.getElementById("cclasstrib-codigo").value.trim();
@@ -266,7 +244,7 @@ async function consultaCclassTrib(evento) {
   try {
     const r = await chamaTool("consulta_cclasstrib", { codigo });
     alvo.replaceChildren();
-    const c = cartao(`${String(r.codigo)} — ${String(r.descricao)}`, [
+    const c = cartao(`${String(r.codigo)}, ${String(r.descricao)}`, [
       ["CST", String(r.cst)],
       ["Quando usar", String(r.quando_usar)],
       ["Redução de IBS/CBS", r.reducao_pct === null ? "sem redução prevista" : `${String(r.reducao_pct)}%`],
@@ -280,9 +258,7 @@ async function consultaCclassTrib(evento) {
     mostraErro(alvo, err instanceof Error ? err.message : "erro");
   }
 }
-
 /* ---------- Simples Nacional ---------- */
-
 async function explicaSimples(evento) {
   evento.preventDefault();
   const alvo = document.getElementById("resultado-simples");
@@ -322,9 +298,7 @@ async function explicaSimples(evento) {
     mostraErro(alvo, err instanceof Error ? err.message : "erro");
   }
 }
-
 /* ---------- Split payment ---------- */
-
 async function calendarioSplit(evento) {
   evento.preventDefault();
   const meio = document.getElementById("split-meio").value;
@@ -336,7 +310,7 @@ async function calendarioSplit(evento) {
     alvo.replaceChildren();
     alvo.appendChild(el("p", undefined, String(r.resumo)));
     for (const fase of r.fases) {
-      const c = cartao(`${String(fase.data)} — ${String(fase.titulo)}`, [
+      const c = cartao(`${String(fase.data)}, ${String(fase.titulo)}`, [
         ["Status", String(fase.status)],
         ["Meios", fase.meios.join(", ")],
       ]);
@@ -355,9 +329,7 @@ async function calendarioSplit(evento) {
     mostraErro(alvo, err instanceof Error ? err.message : "erro");
   }
 }
-
 /* ---------- Ligação ---------- */
-
 document.getElementById("form-linha").addEventListener("submit", (e) => {
   e.preventDefault();
   void carregaLinha();
@@ -373,6 +345,5 @@ document.getElementById("botao-restaurar").addEventListener("click", () => { voi
 document.getElementById("form-cclasstrib").addEventListener("submit", (e) => { void consultaCclassTrib(e); });
 document.getElementById("form-simples").addEventListener("submit", (e) => { void explicaSimples(e); });
 document.getElementById("form-split").addEventListener("submit", (e) => { void calendarioSplit(e); });
-
 void carregaLinha();
 void consultaAliquota();

@@ -60,3 +60,15 @@ N/A só por superfície inexistente, registrado no relatório do grupo 3.
 ## ESP-01 Produto: passada de 27/12/2026
 
 Veredito ESP-01: PASSA nesta passada, amarrado ao HEAD base `0c18acaa6cee` relido no remoto antes da edição e ao commit filho direto desta passada, que contém este registro; o HEAD final publicado e o CI são conferidos no relatório do grupo H da passada de 27/12/2026 às 06:15. Aplicado em `docs/PRODUTO.md`, preservando tudo o que existia, as oito práticas: feature toggles com ciclo de vida, árvore de oportunidade e solução com North Star sem telemetria afirmada, Kano com 10 itens, 2 por classe nas classes obrigatória, desempenho, atrativa, indiferente e reversa, CD3 com 5 candidatos ordenados pela razão com valores estimados próprios do repo, pré-mortem com 5 causas com mitigação e dono, mapeamento de suposições em desejabilidade, viabilidade e factibilidade com teste mais barato, mapa de impacto de Gojko Adzic com ator, impacto, entregável e suposição, e teste de porta falsa como N/A nomeado justificado por superfície de exposição inexistente. Nenhum número, usuário, métrica ou amostra inventado; hipótese registrada como hipótese. Vereditos existentes das demais disciplinas preservados sem alteração.
+
+## Servidor MCP da reforma, A200 em 31/12/2026
+
+HEAD base 6ae2eb091859ea032fe4ae8f9f3867f5ad756702. Aqui quem chama é agente de IA Aplicada pedindo alíquota com fonte e data; conta de pessoa não faz parte do desenho.
+
+- ESP-08: N/A. Sem janela desktop; transporte stdio, HTTP local e playground web, Electron e Tauri buscados sem resultado.
+- ESP-09: N/A. Nenhum dispositivo IoT conversa com este servidor; o canal é protocolo MCP.
+- ESP-10: PASSA. Sintoma externo é a ferramenta não responder ou responder sem fonte; sinal interno é limite por ferramenta, registro e procedência do dado, ligados em docs/SLO.md.
+- ESP-11: N/A. Ferramenta desconhecida gera erro nomeado, mas não há cadastro, entrada ou identificador de pessoa para enumerar.
+- ESP-12: PASSA. Padrão TypeScript em docs/CODIFICACAO-SEGURA.md, ESLint sobre src e formato conferido na entrega.
+- ESP-13: N/A. Dado tributário público e versionado, sem titular e sem operador tratando dado pessoal.
+- ESP-14: PASSA. MC/DC de checkRateLimit em src/__tests__/a200-especialistas.test.ts: teto na janela, outra ferramenta e janela zerada provam a independência das condições.

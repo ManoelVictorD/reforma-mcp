@@ -27,7 +27,7 @@ async function chamaTool(tool, args) {
     body: JSON.stringify({ tool, arguments: args }),
   });
   if (!res.ok) {
-    const corpo = await res.json().catch(() => ({}));
+    const corpo = await res.json().catch(() => { /* Corpo de erro sem JSON: o status HTTP nomeia a falha. */ return {}; });
     throw new Error(corpo.erro ?? `erro_http_${res.status}`);
   }
   const json = await res.json();

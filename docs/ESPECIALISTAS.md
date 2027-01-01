@@ -72,3 +72,29 @@ HEAD base 6ae2eb091859ea032fe4ae8f9f3867f5ad756702. Aqui quem chama é agente de
 - ESP-12: PASSA. Padrão TypeScript em docs/CODIFICACAO-SEGURA.md, ESLint sobre src e formato conferido na entrega.
 - ESP-13: N/A. Dado tributário público e versionado, sem titular e sem operador tratando dado pessoal.
 - ESP-14: PASSA. MC/DC de checkRateLimit em src/__tests__/a200-especialistas.test.ts: teto na janela, outra ferramenta e janela zerada provam a independência das condições.
+
+## ESP-15 a ESP-21 (2027-01-01)
+
+| Disciplina | Veredito |
+|---|---|
+| ESP-15 performance | N/A |
+| ESP-16 acessibilidade | PASSA |
+| ESP-17 código limpo | PASSA |
+| ESP-18 documentação e DX | PASSA |
+| ESP-19 release e supply chain | PASSA |
+| ESP-20 observabilidade | PASSA |
+| ESP-21 dados, ML e IA | N/A |
+
+ESP-15, N/A: playground e respostas da tool não exibem imagem de conteúdo; varredura achou só captura de baseline visual e ícones, sem superfície para srcset e sizes.
+
+ESP-16, PASSA conferida: playground com título descritivo único da demonstração da reforma tributária; consultar, simular e calendário são ações da mesma página, sem valor de contribuinte no título.
+
+ESP-17, PASSA aplicada: origem ilegível no servidor HTTP declara a recusa segura no lugar, no fonte e no dist versionado; corpo de erro sem JSON no playground nomeia o status como a falha, e o check-links declara o arquivo pulado. Corpo inválido e limite já convertiam erro em resposta nomeada.
+
+ESP-18, PASSA aplicada: .env.example novo com HOST e PORT do servidor, CHROME_BIN, CHROME_PATH, ESP14_ROOT, FUZZ_RUNS e CI, cada um com finalidade e padrão; .gitignore já protegia o ambiente.
+
+ESP-19, PASSA conferida: dependency review restrita a pull request, fail-on-severity high e action fixada por SHA completo.
+
+ESP-20, PASSA aplicada: SLO ganhou o chamado próprio de quem serve alíquota, resposta errada com providência concreta e preço calculado sobre lei velha juntos; origem recusada segue em registro.
+
+ESP-21, N/A nomeado: o servidor entrega dado tributário versionado para agente de IA consultar, mas não treina, não infere e não carrega modelo nem embedding; sem superfície de modelo, o esquema em questão é o do dado versionado, já validado fora desta prática.

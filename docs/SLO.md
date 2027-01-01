@@ -18,3 +18,13 @@ bem definida; detalhe interno sem sintoma vai para painel e
 registro de investigação, sem chamado por cada variação interna.
 Falha escondida por repetição automática conta como causa a
 investigar no sinal interno, mesmo com a tela ainda respondendo.
+
+## Quando chamar uma pessoa (ESP-20, 2027-01-01)
+
+Servidor MCP que responde alíquota velha machuca em silêncio, por
+isso o chamado exige o trio inteiro: resposta errada ou fora do ar
+para o agente que consulta agora, providência concreta disponível
+(atualizar o dado versionado com fonte, reverter a entrega ou fechar
+a porta HTTP) e impacto aparente, como preço calculado sobre número
+que a lei já mudou. Consulta lenta, origem recusada e corpo inválido
+rejeitado são comportamento esperado e ficam em registro.

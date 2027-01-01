@@ -137,6 +137,8 @@ function isAllowedOrigin(req) {
             (url.hostname === "localhost" || url.hostname === "127.0.0.1"));
     }
     catch {
+        // Origem que nem URL valida e nao e permitida: recusar e o
+        // desfecho seguro, sem servir resposta para origem ilegivel.
         return false;
     }
 }
